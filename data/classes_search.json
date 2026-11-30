@@ -289,9 +289,19 @@
       "invariants": [
         "S1. Sau `begin`, `isFinished()` chỉ đúng khi đề không hợp lệ.",
         "S2. Mỗi lần `step` làm đổi `board()` không quá một đỉnh.",
-        "S3. Sau khi `isFinished()` đúng, `board()` và `stats()` không đổi nữa; gọi `step` thêm trả về FINISHED mà không làm gì."
+        "S3. Sau khi `isFinished()` đúng, `board()` và `stats()` không đổi nữa; gọi `step` thêm trả về FINISHED mà không làm gì.",
+        "S4. `KIND_NAME` của mọi lớp con cụ thể là chuỗi không rỗng."
       ],
       "attributes": [
+        {
+          "name": "KIND_NAME",
+          "type": "String = \"\"",
+          "vis": "+",
+          "static": true,
+          "summary": "Tên kiểu bộ giải, mỗi lớp con cụ thể ghi đè bằng một chuỗi không rỗng.",
+          "detail": "Hằng cấp lớp: không phụ thuộc lần giải nào. `name()` ghép nó với tên chiến lược. Ở lớp cơ sở để rỗng vì `Solver` là lớp trừu tượng và không được tạo trực tiếp.",
+          "example": "\"backtracking\" ở BacktrackingSolver, \"greedy\" ở GreedyColoringSolver."
+        },
         {
           "name": "selector",
           "type": "VertexSelector",
@@ -487,11 +497,12 @@
             "Không có."
           ],
           "post": [
-            "Chuỗi không rỗng."
+            "Chuỗi không rỗng (nhờ S4)."
           ],
           "complexity": "O(1)",
           "perf": "Không nằm trong vòng lặp nóng.",
-          "example": "«backtracking + max-saturation»."
+          "example": "«backtracking + max-saturation», «greedy + first-uncolored».",
+          "detail": "Bằng `KIND_NAME`, rồi « + », rồi `selector.name()`."
         }
       ],
       "impl": {
@@ -524,6 +535,13 @@
         "B3. Khi một lời gọi bắt đầu chọn đỉnh, bảng chứa đúng các ô cho sẵn và các ô đang tô trên đường đệ quy."
       ],
       "attributes": [
+        {
+          "name": "KIND_NAME",
+          "type": "String = \"backtracking\"",
+          "vis": "+",
+          "static": true,
+          "summary": "Ghi đè `Solver.KIND_NAME`: tên kiểu của bộ giải này."
+        },
         {
           "name": "events",
           "type": "Generator<StepEvent>",
@@ -693,6 +711,13 @@
         "Y2. Số nút bằng số đỉnh đã tô thêm vào."
       ],
       "attributes": [
+        {
+          "name": "KIND_NAME",
+          "type": "String = \"greedy\"",
+          "vis": "+",
+          "static": true,
+          "summary": "Ghi đè `Solver.KIND_NAME`: tên kiểu của bộ giải này."
+        },
         {
           "name": "previous",
           "type": "Vertex",
