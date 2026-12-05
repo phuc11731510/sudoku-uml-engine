@@ -100,7 +100,7 @@ window.UML = window.UML || {};
   };
 
   const FILES = ['meta', 'classes_types', 'classes_model', 'classes_search', 'classes_results', 'classes_support',
-    'classes_analysis', 'relations'];
+    'relations'];
 
   U.loadData = async function () {
     const out = {};
@@ -115,7 +115,7 @@ window.UML = window.UML || {};
     D.stages = out.meta.readingStages;
     D.layoutRef = out.meta.layoutRef || null;
     D.classes = [].concat(out.classes_types.classes, out.classes_model.classes, out.classes_search.classes, out.classes_results.classes,
-      out.classes_support.classes, out.classes_analysis.classes);
+      out.classes_support.classes);
     D.byId = {};
     D.classes.forEach(c => { D.byId[c.id] = c; });
     D.byRead = D.classes.slice().sort((a, b) => a.read - b.read);

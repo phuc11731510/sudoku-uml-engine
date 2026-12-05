@@ -836,7 +836,7 @@
         "python": "Lớp con của Solver; vòng lặp gọn."
       },
       "notes": [
-        "Khác với số «14 màu» và «10 màu» đã đo ở walkthrough-bat-dau-ke-hoach.md: các số đó là số màu tham lam cần trên đồ thị RỖNG khi không giới hạn 9 màu, do `GraphAnalyzer` (tùy chọn) đo. Bộ giải này bị giới hạn 9 màu nên đo «tỉ lệ thành công» thay vì «số màu»."
+        "Khác với số «14 màu» và «10 màu» đã đo ở walkthrough-bat-dau-ke-hoach.md: các số đó là số màu tham lam cần trên đồ thị RỖNG khi không giới hạn 9 màu. Bộ giải này bị giới hạn 9 màu nên đo «tỉ lệ thành công» thay vì «số màu»."
       ],
       "read": 18,
       "stage": 4,

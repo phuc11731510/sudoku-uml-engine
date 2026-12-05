@@ -279,22 +279,6 @@
       "explain": "Tổng các SearchStats của mọi đề."
     },
     {
-      "id": "r34",
-      "from": "GraphAnalyzer",
-      "to": "SudokuGraph",
-      "kind": "dependency",
-      "label": "phân tích",
-      "explain": "Tính các tính chất từ bảng đỉnh kề và bảng nhóm."
-    },
-    {
-      "id": "r35",
-      "from": "GraphAnalyzer",
-      "to": "GraphProperties",
-      "kind": "dependency",
-      "label": "tạo",
-      "explain": "properties() trả về GraphProperties."
-    },
-    {
       "id": "r36",
       "from": "BacktrackingSolver",
       "to": "ColorSetOps",
@@ -319,14 +303,6 @@
       "kind": "dependency",
       "label": "tham số của create()",
       "explain": "`SolverFactory.create` nhận luật hòa và chuyển cho `MaxSaturationSelector`."
-    },
-    {
-      "id": "r40",
-      "from": "GraphAnalyzer",
-      "to": "TieBreak",
-      "kind": "dependency",
-      "label": "tham số của dsaturColorCount()",
-      "explain": "Cho phép đo số màu của DSATUR với cả hai luật hòa."
     },
     {
       "id": "r41",
