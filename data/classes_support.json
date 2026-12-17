@@ -593,6 +593,215 @@
         464,
         835
       ]
+    },
+    {
+      "id": "Difficulty",
+      "stereotype": "enum",
+      "package": "support",
+      "status": "support",
+      "summary": "Bốn mức độ khó của đề do PuzzleGenerator sinh ra.",
+      "role": "Khóa chọn khoảng layer trong ngân hàng đề: mỗi mức độ ứng với một dải đề gốc có số ô cho sẵn giảm dần. Dùng cho bộ sinh đề và ô chọn độ khó trên giao diện.",
+      "graph": "Không áp dụng cho đồ thị; phân loại đề Sudoku theo độ khó.",
+      "invariants": [
+        "Mỗi giá trị có đúng một dải layer trong PuzzleGenerator.LAYERS."
+      ],
+      "attributes": [],
+      "methods": [],
+      "values": [
+        {
+          "name": "EASY",
+          "meaning": "Layer 1–5; nhiều ô cho sẵn nhất."
+        },
+        {
+          "name": "MEDIUM",
+          "meaning": "Layer 6–12."
+        },
+        {
+          "name": "HARD",
+          "meaning": "Layer 13–25."
+        },
+        {
+          "name": "EXPERT",
+          "meaning": "Layer 26–33; ít ô cho sẵn nhất."
+        }
+      ],
+      "impl": {
+        "cpp": "`enum class Difficulty { EASY, MEDIUM, HARD, EXPERT };`",
+        "python": "`class Difficulty(Enum)` với giá trị số 0..3."
+      },
+      "notes": [
+        "Thứ tự giá trị trùng thứ tự tăng dần của độ khó; giao diện dùng chỉ số 0..3 của ô chọn."
+      ],
+      "read": 27,
+      "stage": 5,
+      "readWhy": "Bốn mức độ khó dùng khi sinh đề.",
+      "pos": [
+        3100,
+        1950
+      ]
+    },
+    {
+      "id": "PuzzleBank",
+      "stereotype": "class",
+      "package": "support",
+      "status": "support",
+      "summary": "Ngân hàng đề đọc từ data/puzzle_bank.txt, gom đề theo layer (layer càng cao càng khó).",
+      "role": "Cung cấp đề gốc cho nút New Game của giao diện và cho PuzzleGenerator. Mỗi dòng của tệp gồm số layer rồi chuỗi 81 ký tự của đề.",
+      "graph": "Tập đề Sudoku dùng làm dữ liệu đầu vào cho quá trình giải và sinh đề.",
+      "invariants": [
+        "B1. Mỗi đề thuộc đúng một layer.",
+        "B2. Ngân hàng không đổi sau khi tạo."
+      ],
+      "attributes": [
+        {
+          "name": "_byLayer",
+          "type": "dict[int, tuple[Puzzle, ...]]",
+          "vis": "-",
+          "summary": "Ánh xạ layer sang các đề của layer đó."
+        }
+      ],
+      "methods": [
+        {
+          "name": "fromFile",
+          "static": true,
+          "vis": "+",
+          "params": [
+            "path: str"
+          ],
+          "returns": "PuzzleBank",
+          "summary": "Đọc ngân hàng từ tệp văn bản, mỗi dòng là 'layer đề'.",
+          "pre": [
+            "Tệp tồn tại và đúng định dạng."
+          ],
+          "post": [
+            "Trả về ngân hàng đã gom theo layer."
+          ],
+          "errors": "Ném ValueError khi một dòng sai định dạng hoặc đề không hợp lệ.",
+          "complexity": "O(tổng ký tự của tệp)",
+          "example": "`PuzzleBank.fromFile('data/puzzle_bank.txt')`."
+        },
+        {
+          "name": "layers",
+          "vis": "+",
+          "params": [],
+          "returns": "list[int]",
+          "summary": "Các layer có đề, xếp tăng dần.",
+          "pre": [
+            "Không có."
+          ],
+          "post": [
+            "Danh sách tăng dần."
+          ],
+          "complexity": "O(k) với k là số layer."
+        },
+        {
+          "name": "inLayers",
+          "vis": "+",
+          "params": [
+            "low: int",
+            "high: int"
+          ],
+          "returns": "tuple[Puzzle, ...]",
+          "summary": "Mọi đề có layer từ low đến high, gồm cả hai đầu.",
+          "pre": [
+            "Không có."
+          ],
+          "post": [
+            "Không sửa ngân hàng."
+          ],
+          "complexity": "O(số đề trong dải)."
+        },
+        {
+          "name": "size",
+          "vis": "+",
+          "params": [],
+          "returns": "int",
+          "summary": "Tổng số đề trong ngân hàng.",
+          "pre": [
+            "Không có."
+          ],
+          "post": [
+            "Số nguyên không âm."
+          ],
+          "complexity": "O(k)."
+        }
+      ],
+      "impl": {
+        "cpp": "Giữ `std::map<int, std::vector<Puzzle>>` theo layer.",
+        "python": "Giữ `dict[int, tuple[Puzzle, ...]]`; đọc tệp bằng `open(..., encoding='utf-8')`."
+      },
+      "notes": [
+        "Tệp `data/puzzle_bank.txt` có các layer từ 1 đến 33; giao diện đọc một lần rồi giữ lại trong MainWindow."
+      ],
+      "read": 28,
+      "stage": 5,
+      "readWhy": "Ngân hàng đề cung cấp đề gốc cho nút New Game và bộ sinh đề.",
+      "pos": [
+        2600,
+        1700
+      ]
+    },
+    {
+      "id": "PuzzleGenerator",
+      "stereotype": "class",
+      "package": "support",
+      "status": "support",
+      "summary": "Sinh đề Sudoku theo bốn mức độ khó bằng cách lấy ngẫu nhiên đề gốc rồi biến đổi đối xứng.",
+      "role": "Lấy ngẫu nhiên một đề gốc trong dải layer của mức độ rồi hoán vị hàng, cột, đổi nhãn chữ số và chuyển vị để ra đề mới vẫn giữ đúng một lời giải và độ khó ban đầu.",
+      "graph": "Sinh đề mới từ ngân hàng; không thay đổi mô hình đồ thị của từng đề.",
+      "invariants": [
+        "G1. Mỗi đề sinh ra có đúng một lời giải.",
+        "G2. Cùng seed và cùng thứ tự gọi cho cùng dãy đề.",
+        "G3. Cấp độ khó của đề sinh ra bằng cấp độ của đề gốc."
+      ],
+      "attributes": [
+        {
+          "name": "_rng",
+          "type": "random.Random",
+          "vis": "-",
+          "summary": "Bộ sinh số ngẫu nhiên riêng, tạo từ seed."
+        },
+        {
+          "name": "_pools",
+          "type": "dict[Difficulty, tuple[Puzzle, ...]]",
+          "vis": "-",
+          "summary": "Các đề gốc của từng mức độ."
+        }
+      ],
+      "methods": [
+        {
+          "name": "generate",
+          "vis": "+",
+          "params": [
+            "difficulty: Difficulty"
+          ],
+          "returns": "Puzzle",
+          "summary": "Lấy ngẫu nhiên một đề gốc của mức độ rồi biến đổi để ra đề mới.",
+          "pre": [
+            "Mức độ có ít nhất một đề gốc."
+          ],
+          "post": [
+            "Đề mới giữ nguyên số ô cho sẵn và có đúng một lời giải."
+          ],
+          "complexity": "O(81)",
+          "perf": "Rất nhanh; giao diện gọi khi bấm nút tạo đề."
+        }
+      ],
+      "impl": {
+        "cpp": "Lớp giữ `std::mt19937` và bốn danh sách đề gốc; phép biến đổi chỉ thao tác trên mảng 81 màu.",
+        "python": "Lớp giữ `random.Random` và từ điển `Difficulty -> tuple[Puzzle, ...]`."
+      },
+      "notes": [
+        "Các phép biến đổi gồm hoán vị 3 dải hàng, hoán vị 3 hàng trong mỗi dải, làm tương tự với cột, đổi nhãn chữ số 1–9 và chuyển vị.",
+        "Giao diện gọi `generate` theo mức độ chọn trong ô Độ khó."
+      ],
+      "read": 29,
+      "stage": 5,
+      "readWhy": "Sinh đề mới theo độ khó cho giao diện và thực nghiệm.",
+      "pos": [
+        2600,
+        2050
+      ]
     }
   ]
 }

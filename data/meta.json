@@ -1,8 +1,8 @@
 {
   "meta": {
-    "title": "Thiết kế UML của engine Sudoku (tô màu đồ thị)",
+    "title": "Thiết kế UML của dự án Sudoku (tô màu đồ thị)",
     "version": "0.1",
-    "updated": "2026-12-05"
+    "updated": "2026-12-17"
   },
   "packages": [
     {
@@ -34,6 +34,12 @@
       "name": "Kiểm tra, dữ liệu, thực nghiệm",
       "color": "#14b8a6",
       "description": "Tạo bộ giải theo tên, kiểm tra lời giải, đọc tập đề, chạy thực nghiệm."
+    },
+    {
+      "id": "gui",
+      "name": "Giao diện đồ họa",
+      "color": "#ec4899",
+      "description": "Cửa sổ PySide6: bàn cờ, bảng điều khiển, bảng nhập số, bảng thống kê; đọc đề và gọi bộ giải qua gói hỗ trợ."
     }
   ],
   "readingStages": [
@@ -64,8 +70,13 @@
     },
     {
       "id": 5,
-      "title": "Tạo bộ giải, kiểm tra và thực nghiệm",
-      "text": "Chọn bộ giải theo tên, kiểm tra lời giải từ đầu, đọc tập đề và chạy so sánh trên nhiều đề."
+      "title": "Tạo bộ giải, ngân hàng đề, sinh đề, kiểm tra và thực nghiệm",
+      "text": "Chọn bộ giải theo tên, đọc ngân hàng đề, sinh đề theo độ khó, kiểm tra lời giải từ đầu và chạy so sánh trên nhiều đề."
+    },
+    {
+      "id": 6,
+      "title": "Giao diện đồ họa",
+      "text": "Cửa sổ PySide6: bàn cờ 9×9, bảng điều khiển, bảng nhập số, bảng thống kê. Lớp MainWindow nối các thành phần này với gói hỗ trợ, mô hình và kết quả."
     }
   ],
   "layoutRef": {

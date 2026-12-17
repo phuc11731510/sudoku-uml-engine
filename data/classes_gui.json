@@ -1,0 +1,556 @@
+{
+  "classes": [
+    {
+      "id": "MainWindow",
+      "stereotype": "class",
+      "package": "gui",
+      "status": "support",
+      "summary": "Cửa sổ chính của ứng dụng: ghép bàn cờ, bảng điều khiển, bảng nhập số, bảng thống kê và nối các nút với engine.",
+      "role": "Điều phối toàn bộ giao diện: nạp đề từ ngân hàng hoặc ô nhập, tạo bộ giải qua SolverFactory, chạy từng bước hay tự động, đặt lại, kiểm tra kết quả, gợi ý và sinh đề theo độ khó.",
+      "graph": "Không áp dụng cho đồ thị; là lớp ngoài cùng của chương trình.",
+      "invariants": [
+        "K1. Ô cho sẵn của đề không bị nhập đè.",
+        "K2. Bộ giải chỉ được tạo khi bắt đầu giải và bị xóa khi đặt lại.",
+        "K3. Timer tự chạy dừng khi bộ giải kết thúc."
+      ],
+      "attributes": [
+        {
+          "name": "board",
+          "type": "BoardView",
+          "vis": "+",
+          "summary": "Bàn cờ 9×9 tự vẽ."
+        },
+        {
+          "name": "control_panel",
+          "type": "ControlPanel",
+          "vis": "+",
+          "summary": "Vùng nhập đề, chọn thuật toán, chọn độ khó và nút điều khiển."
+        },
+        {
+          "name": "number_pad",
+          "type": "NumberPad",
+          "vis": "+",
+          "summary": "Bảng số 1–9 và nút xóa."
+        },
+        {
+          "name": "stats_panel",
+          "type": "StatsPanel",
+          "vis": "+",
+          "summary": "Bảng thống kê, mặc định ẩn."
+        },
+        {
+          "name": "solver",
+          "type": "Solver | None",
+          "vis": "-",
+          "summary": "Bộ giải đang chạy; None trước khi bắt đầu hoặc sau khi đặt lại."
+        },
+        {
+          "name": "timer",
+          "type": "QTimer",
+          "vis": "-",
+          "summary": "Hẹn giờ 300 ms cho chế độ tự chạy."
+        },
+        {
+          "name": "puzzle_bank",
+          "type": "PuzzleBank | None",
+          "vis": "-",
+          "summary": "Ngân hàng đề đọc từ data/puzzle_bank.txt."
+        },
+        {
+          "name": "puzzle_generator",
+          "type": "PuzzleGenerator | None",
+          "vis": "-",
+          "summary": "Bộ sinh đề theo bốn mức độ khó."
+        },
+        {
+          "name": "cac_de_mau",
+          "type": "list[Puzzle]",
+          "vis": "-",
+          "summary": "Các đề dùng cho nút New Game."
+        },
+        {
+          "name": "thong_ke_dang_mo",
+          "type": "bool",
+          "vis": "-",
+          "summary": "Trạng thái ẩn/hiện của bảng thống kê."
+        }
+      ],
+      "methods": [
+        {
+          "name": "nap_de_mau",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Đọc ngân hàng đề (nếu chưa có) và nạp ngẫu nhiên một đề vào ô nhập và bàn cờ."
+        },
+        {
+          "name": "nhap_de_sudoku",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Lấy chuỗi trong ô nhập, kiểm tra 81 ký tự rồi đưa lên bàn cờ."
+        },
+        {
+          "name": "buoc_tiep_theo",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Tạo bộ giải ở lần đầu rồi thực hiện một bước step(); cập nhật bàn cờ, thống kê và khóa nút Step khi xong."
+        },
+        {
+          "name": "bat_tu_dong",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Bật timer 300 ms để tự gọi bước tiếp theo; đổi trạng thái nút Auto/Pause."
+        },
+        {
+          "name": "tam_dung",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Dừng timer nhưng giữ nguyên trạng thái giải hiện tại."
+        },
+        {
+          "name": "chay_tu_dong",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Một nhịp của timer: gọi buoc_tiep_theo() rồi tự dừng khi bộ giải kết thúc."
+        },
+        {
+          "name": "reset_tat_ca",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Dừng timer, xóa bộ giải, đưa bàn cờ về đề ban đầu và xóa thống kê."
+        },
+        {
+          "name": "nhap_so_tu_ban_phim",
+          "vis": "+",
+          "params": [
+            "so: int"
+          ],
+          "returns": "void",
+          "summary": "Điền số vào ô đang chọn nếu ô đó là ô người dùng được phép sửa."
+        },
+        {
+          "name": "xoa_so_dang_chon",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Xóa số người dùng đã nhập ở ô đang chọn."
+        },
+        {
+          "name": "kiem_tra_ket_qua",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Báo còn ô trống, có số trùng hàng/cột/khối hay đã hoàn thành hợp lệ."
+        },
+        {
+          "name": "goi_y_sudoku",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Giải bàn cờ hiện tại bằng quay lui DSATUR rồi điền ô trống đầu tiên và đánh dấu ô gợi ý."
+        },
+        {
+          "name": "tao_de_theo_do_kho",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Dùng PuzzleGenerator sinh đề theo mức độ đang chọn, đưa lên bàn cờ và đặt lại trạng thái giải."
+        },
+        {
+          "name": "an_hien_thong_ke",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Đảo trạng thái ẩn/hiện của bảng thống kê."
+        }
+      ],
+      "impl": {
+        "cpp": "Lớp điều phối kế thừa cửa sổ chính; giữ con trỏ tới các widget con và bộ giải hiện tại.",
+        "python": "Kế thừa `QMainWindow` của PySide6; các widget con import từ `gui.*`. Nối tín hiệu nút bấm với phương thức trong lớp."
+      },
+      "notes": [
+        "Gọi engine qua `SolverFactory`, `PuzzleBank`, `PuzzleGenerator` của gói support; đọc thêm `Puzzle`, `SolveLimits`, `SolveStatus` của model và results.",
+        "Chưa có bảng lần đoán hay dòng lý do từng bước như bản thiết kế cũ; bảng thống kê cập nhật sau mỗi bước."
+      ],
+      "read": 30,
+      "stage": 6,
+      "readWhy": "Cửa sổ chính nối các widget giao diện với engine để chạy trò chơi và minh họa thuật toán.",
+      "pos": [
+        3850,
+        500
+      ]
+    },
+    {
+      "id": "BoardView",
+      "stereotype": "class",
+      "package": "gui",
+      "status": "support",
+      "summary": "Widget tự vẽ bàn cờ Sudoku 9×9 và xử lý chọn ô, nhập số, tô màu ô cho sẵn, ô bộ giải điền và ô gợi ý.",
+      "role": "Hiển thị bàn cờ bằng QPainter, làm nổi hàng/cột/khối của ô đang chọn, tô đỏ các ô trùng số; nhận chuột để chọn ô và bàn phím để nhập/xóa số.",
+      "graph": "Không vẽ đồ thị 81 đỉnh; chỉ thể hiện bàn cờ 9×9.",
+      "invariants": [
+        "V1. Ô cho sẵn không đổi giá trị khi người dùng thao tác.",
+        "V2. Ô do bộ giải điền hoặc được gợi ý không bị người dùng sửa."
+      ],
+      "attributes": [
+        {
+          "name": "board",
+          "type": "list[list[int]]",
+          "vis": "+",
+          "summary": "Giá trị hiện tại của 81 ô (0 là ô trống)."
+        },
+        {
+          "name": "given_board",
+          "type": "list[list[int]]",
+          "vis": "+",
+          "summary": "Đề ban đầu; dùng để phân biệt ô cho sẵn."
+        },
+        {
+          "name": "selected_cell",
+          "type": "tuple[int, int] | None",
+          "vis": "+",
+          "summary": "Ô đang được chọn (hàng, cột), hoặc None."
+        },
+        {
+          "name": "solver_cells",
+          "type": "set[tuple[int, int]]",
+          "vis": "+",
+          "summary": "Các ô do bộ giải điền."
+        },
+        {
+          "name": "hint_cells",
+          "type": "set[tuple[int, int]]",
+          "vis": "+",
+          "summary": "Các ô được chức năng gợi ý điền."
+        },
+        {
+          "name": "user_cells",
+          "type": "set[tuple[int, int]]",
+          "vis": "+",
+          "summary": "Các ô người dùng tự nhập."
+        },
+        {
+          "name": "bang_mau",
+          "type": "dict[int, str]",
+          "vis": "+",
+          "summary": "Màu nền cho từng chữ số 1–9."
+        }
+      ],
+      "methods": [
+        {
+          "name": "paintEvent",
+          "vis": "+",
+          "params": [
+            "event: QPaintEvent"
+          ],
+          "returns": "void",
+          "summary": "Vẽ nền, lưới 9×9, màu từng ô, chữ số và viền ô đang chọn."
+        },
+        {
+          "name": "mousePressEvent",
+          "vis": "+",
+          "params": [
+            "event: QMouseEvent"
+          ],
+          "returns": "void",
+          "summary": "Đổi tọa độ click thành (hàng, cột) và cập nhật selected_cell."
+        },
+        {
+          "name": "keyPressEvent",
+          "vis": "+",
+          "params": [
+            "event: QKeyEvent"
+          ],
+          "returns": "void",
+          "summary": "Nhận phím 1–9 để nhập số, Backspace/Delete để xóa số ở ô được phép sửa."
+        },
+        {
+          "name": "set_puzzle",
+          "vis": "+",
+          "params": [
+            "chuoi_de: str"
+          ],
+          "returns": "void",
+          "summary": "Kiểm tra chuỗi 81 ký tự ('.' và 0–9) rồi đặt làm đề mới, xóa các dấu cũ."
+        },
+        {
+          "name": "reset_board",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Đưa bàn cờ về đề ban đầu và xóa các tập ô đã đánh dấu."
+        },
+        {
+          "name": "tim_o_trung",
+          "vis": "+",
+          "params": [],
+          "returns": "set[tuple[int, int]]",
+          "summary": "Trả về các ô có số trùng trong hàng, cột hoặc khối 3×3 để tô đỏ."
+        }
+      ],
+      "impl": {
+        "cpp": "Widget tự vẽ bằng QPainter; lưu bàn cờ dạng mảng 9×9 và các tập ô đánh dấu.",
+        "python": "Kế thừa `QWidget` của PySide6; vẽ trong `paintEvent`, xử lý sự kiện chuột và phím."
+      },
+      "notes": [
+        "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý."
+      ],
+      "read": 31,
+      "stage": 6,
+      "readWhy": "Bàn cờ hiển thị đề, nước đi của bộ giải và gợi ý cho người dùng.",
+      "pos": [
+        3550,
+        1100
+      ]
+    },
+    {
+      "id": "ControlPanel",
+      "stereotype": "class",
+      "package": "gui",
+      "status": "support",
+      "summary": "Vùng điều khiển bên phải: nhập đề, nạp đề mẫu, chọn độ khó, chọn thuật toán và các nút Step/Auto/Pause/Reset/Kiểm tra/Gợi ý.",
+      "role": "Gom các widget nhập liệu và nút bấm; MainWindow đọc dữ liệu từ ô nhập, ô chọn và nối tín hiệu nút bấm với các phương thức xử lý.",
+      "graph": "Không áp dụng cho đồ thị; là thanh điều khiển của giao diện.",
+      "invariants": [
+        "C1. Ô nhập đề giới hạn 81 ký tự.",
+        "C2. Ô chọn thuật toán được nạp từ SolverFactory.allKinds()."
+      ],
+      "attributes": [
+        {
+          "name": "input_de",
+          "type": "QLineEdit",
+          "vis": "+",
+          "summary": "Ô nhập chuỗi đề 81 ký tự."
+        },
+        {
+          "name": "btn_nap_de_mau",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút New Game: nạp ngẫu nhiên đề từ ngân hàng."
+        },
+        {
+          "name": "btn_nhap_de",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút áp dụng chuỗi đề đang nhập."
+        },
+        {
+          "name": "combo_do_kho",
+          "type": "QComboBox",
+          "vis": "+",
+          "summary": "Chọn mức độ khó: Dễ, Trung bình, Khó, Chuyên gia."
+        },
+        {
+          "name": "btn_tao_de",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút sinh đề theo độ khó đang chọn."
+        },
+        {
+          "name": "combo_thuat_toan",
+          "type": "QComboBox",
+          "vis": "+",
+          "summary": "Chọn một trong bốn bộ giải."
+        },
+        {
+          "name": "process_panel",
+          "type": "QWidget",
+          "vis": "+",
+          "summary": "Khung riêng chứa các nút quá trình giải."
+        },
+        {
+          "name": "btn_step",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút thực hiện từng bước."
+        },
+        {
+          "name": "btn_auto",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút bật tự chạy."
+        },
+        {
+          "name": "btn_pause",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút tạm dừng tự chạy."
+        },
+        {
+          "name": "btn_reset",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút đặt lại bàn cờ và bộ giải."
+        },
+        {
+          "name": "btn_kiem_tra",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút kiểm tra bàn cờ đã hoàn thành hợp lệ chưa."
+        },
+        {
+          "name": "btn_goi_y",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút gợi ý một ô còn trống."
+        }
+      ],
+      "methods": [],
+      "impl": {
+        "cpp": "Widget chứa các nút và ô chọn; phát tín hiệu khi người dùng bấm.",
+        "python": "Kế thừa `QScrollArea` của PySide6; tạo các widget con trong `__init__`."
+      },
+      "notes": [
+        "Nhãn nút trên giao diện là Step, Auto, Pause, Reset, Kiểm tra kết quả, Gợi ý; nút New Game và Độ khó nằm ở phần trên."
+      ],
+      "read": 32,
+      "stage": 6,
+      "readWhy": "Nơi người dùng nhập đề, chọn thuật toán/độ khó và điều khiển quá trình giải.",
+      "pos": [
+        4050,
+        1100
+      ]
+    },
+    {
+      "id": "NumberPad",
+      "stereotype": "class",
+      "package": "gui",
+      "status": "support",
+      "summary": "Bảng phím số 1–9 xếp 3×3 và nút Xóa số để nhập trực tiếp vào ô đang chọn.",
+      "role": "Cung cấp các nút số thay cho bàn phím; MainWindow nối mỗi nút với nhap_so_tu_ban_phim và nút xóa với xoa_so_dang_chon.",
+      "graph": "Không áp dụng cho đồ thị.",
+      "invariants": [],
+      "attributes": [
+        {
+          "name": "nut_so",
+          "type": "dict[int, QPushButton]",
+          "vis": "+",
+          "summary": "Chín nút số, khóa là giá trị 1–9."
+        },
+        {
+          "name": "btn_xoa_so",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút xóa số ở ô đang chọn."
+        }
+      ],
+      "methods": [],
+      "impl": {
+        "cpp": "Widget chứa lưới nút 3×3 và một nút xóa.",
+        "python": "Kế thừa `QWidget` của PySide6; dùng `QGridLayout` cho chín nút."
+      },
+      "notes": [
+        "Nút số chỉ ghi vào ô nếu ô đó không phải ô cho sẵn, ô bộ giải điền hay ô gợi ý."
+      ],
+      "read": 33,
+      "stage": 6,
+      "readWhy": "Phím số và nút xóa giúp người dùng nhập đề hoặc chơi trực tiếp.",
+      "pos": [
+        3550,
+        1700
+      ]
+    },
+    {
+      "id": "StatsPanel",
+      "stereotype": "class",
+      "package": "gui",
+      "status": "support",
+      "summary": "Bảng thống kê ẩn/hiện được: trạng thái giải và các bộ đếm như số nút, số lần lùi, số ô đã tô, số lần chọn.",
+      "role": "Hiển thị số liệu của bộ giải sau mỗi bước và khi kết thúc; MainWindow bật/tắt bảng bằng nút ba gạch.",
+      "graph": "Không áp dụng cho đồ thị; chỉ hiển thị các bộ đếm của thuật toán.",
+      "invariants": [
+        "S1. Sau khi đặt lại, mọi bộ đếm bằng 0."
+      ],
+      "attributes": [
+        {
+          "name": "label_status",
+          "type": "QLabel",
+          "vis": "+",
+          "summary": "Dòng trạng thái hiện tại."
+        },
+        {
+          "name": "label_nodes",
+          "type": "QLabel",
+          "vis": "+",
+          "summary": "Số nút đã duyệt."
+        },
+        {
+          "name": "label_backtracks",
+          "type": "QLabel",
+          "vis": "+",
+          "summary": "Số lần quay lui."
+        },
+        {
+          "name": "label_moves",
+          "type": "QLabel",
+          "vis": "+",
+          "summary": "Số ô đã tô màu."
+        },
+        {
+          "name": "label_choices",
+          "type": "QLabel",
+          "vis": "+",
+          "summary": "Số lần có nhiều hơn một màu để chọn."
+        },
+        {
+          "name": "label_forced",
+          "type": "QLabel",
+          "vis": "+",
+          "summary": "Số bước bắt buộc (chỉ còn một màu)."
+        },
+        {
+          "name": "label_deadends",
+          "type": "QLabel",
+          "vis": "+",
+          "summary": "Số ngõ cụt gặp phải."
+        },
+        {
+          "name": "label_depth",
+          "type": "QLabel",
+          "vis": "+",
+          "summary": "Độ sâu tìm kiếm lớn nhất."
+        }
+      ],
+      "methods": [
+        {
+          "name": "cap_nhat",
+          "vis": "+",
+          "params": [
+            "stats: SearchStats",
+            "so_o_da_to: int",
+            "trang_thai: str"
+          ],
+          "returns": "void",
+          "summary": "Cập nhật các nhãn từ bộ đếm của bộ giải và trạng thái hiển thị."
+        },
+        {
+          "name": "reset_thong_ke",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Đưa mọi nhãn về 0 và trạng thái chưa bắt đầu."
+        }
+      ],
+      "impl": {
+        "cpp": "Widget gồm các nhãn, cập nhật từ cấu trúc thống kê.",
+        "python": "Kế thừa `QWidget` của PySide6; cập nhật nhãn bằng `setText`."
+      },
+      "notes": [
+        "Ban đầu bảng bị ẩn; nút ☰ ở góc trên bên phải gọi an_hien_thong_ke() để bật/tắt."
+      ],
+      "read": 34,
+      "stage": 6,
+      "readWhy": "Hiển thị bộ đếm để thấy chi phí tìm kiếm của từng thuật toán.",
+      "pos": [
+        4050,
+        1700
+      ]
+    }
+  ]
+}

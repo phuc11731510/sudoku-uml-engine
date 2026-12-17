@@ -335,6 +335,144 @@
       "kind": "dependency",
       "label": "size",
       "explain": "Độ bão hòa của đỉnh v là số màu của tập màu bị cấm: `ColorSetOps.size(forbiddenColors(v))`."
+    },
+    {
+      "id": "r45",
+      "to": "BoardView",
+      "kind": "composition",
+      "label": "board",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "MainWindow tạo và giữ BoardView để hiển thị bàn cờ; BoardView thuộc về cửa sổ chính.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r46",
+      "to": "ControlPanel",
+      "kind": "composition",
+      "label": "control_panel",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "MainWindow tạo và giữ ControlPanel chứa các nút điều khiển, ô nhập đề và ô chọn thuật toán.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r47",
+      "to": "NumberPad",
+      "kind": "composition",
+      "label": "number_pad",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "MainWindow tạo và giữ NumberPad; các nút số nối tới xử lý nhập số của cửa sổ chính.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r48",
+      "to": "StatsPanel",
+      "kind": "composition",
+      "label": "stats_panel",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "MainWindow tạo và giữ StatsPanel; bảng này ẩn/hiện theo nút ☰ và cập nhật theo từng bước giải.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r49",
+      "to": "SolverFactory",
+      "kind": "dependency",
+      "label": "tạo bộ giải",
+      "explain": "MainWindow nạp danh sách thuật toán bằng `SolverFactory.allKinds()`, lấy tên bằng `displayName()` và tạo bộ giải bằng `create()`.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r50",
+      "to": "Solver",
+      "kind": "dependency",
+      "label": "solver hiện tại",
+      "explain": "MainWindow giữ đối tượng `Solver` trả về từ `SolverFactory` và gọi `begin()`, `step()`, `solve()`, `board()`, `stats()`, `isFinished()`.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r51",
+      "to": "PuzzleBank",
+      "kind": "dependency",
+      "label": "ngân hàng đề",
+      "explain": "`nap_de_mau()` và `tao_de_theo_do_kho()` đọc `PuzzleBank` từ `data/puzzle_bank.txt` rồi lấy đề gốc.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r52",
+      "to": "PuzzleGenerator",
+      "kind": "dependency",
+      "label": "sinh đề theo độ khó",
+      "explain": "`tao_de_theo_do_kho()` gọi `PuzzleGenerator.generate(Difficulty)` để sinh đề mới.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r53",
+      "to": "Difficulty",
+      "kind": "dependency",
+      "label": "mức độ khó",
+      "explain": "MainWindow ánh xạ chỉ số ô chọn Độ khó sang bốn giá trị `Difficulty`.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r54",
+      "to": "Puzzle",
+      "kind": "dependency",
+      "label": "Puzzle.fromString",
+      "explain": "MainWindow chuyển chuỗi 81 ký tự thành `Puzzle` trước khi đưa cho bộ giải và bộ sinh đề.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r55",
+      "to": "SolveLimits",
+      "kind": "dependency",
+      "label": "giới hạn mặc định",
+      "explain": "MainWindow gọi `SolveLimits.defaults()` khi bắt đầu và khi gợi ý.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r56",
+      "to": "SolveStatus",
+      "kind": "dependency",
+      "label": "trạng thái SOLVED",
+      "explain": "`goi_y_sudoku()` kiểm tra `ket_qua.status != SolveStatus.SOLVED` để biết bàn cờ hiện tại có lời giải hay không.",
+      "from": "MainWindow"
+    },
+    {
+      "id": "r57",
+      "to": "Puzzle",
+      "kind": "composition",
+      "label": "chứa đề",
+      "fromMult": "1",
+      "toMult": "*",
+      "explain": "Mỗi PuzzleBank gom các đề gốc theo layer; các đề được đọc từ tệp và không đổi sau khi tạo.",
+      "from": "PuzzleBank"
+    },
+    {
+      "id": "r58",
+      "to": "PuzzleBank",
+      "kind": "dependency",
+      "label": "ngân hàng đề gốc",
+      "explain": "PuzzleGenerator lấy các đề gốc theo dải layer từ PuzzleBank để làm nguồn biến đổi.",
+      "from": "PuzzleGenerator"
+    },
+    {
+      "id": "r59",
+      "to": "Difficulty",
+      "kind": "dependency",
+      "label": "tham số của generate()",
+      "explain": "`generate(difficulty)` chọn dải layer theo `Difficulty` để lấy đề gốc tương ứng.",
+      "from": "PuzzleGenerator"
+    },
+    {
+      "id": "r60",
+      "to": "Puzzle",
+      "kind": "dependency",
+      "label": "sinh Puzzle",
+      "explain": "Kết quả của `generate()` là một `Puzzle` mới cùng số ô cho sẵn và cùng lời giải duy nhất.",
+      "from": "PuzzleGenerator"
     }
   ]
 }

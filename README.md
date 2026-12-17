@@ -1,6 +1,6 @@
-# UML Engine Sudoku
+# UML Dự án Sudoku
 
-Sơ đồ lớp UML tương tác của engine giải Sudoku bằng tô màu đồ thị (đồ án cuối kỳ môn Lý thuyết đồ thị). Trang chỉ có **một sơ đồ lớp**. Thiết kế trung lập ngôn ngữ (dùng được cho C++ và Python).
+Sơ đồ lớp UML tương tác của dự án giải Sudoku bằng tô màu đồ thị (đồ án cuối kỳ môn Lý thuyết đồ thị), gồm **engine** và **giao diện PySide6**. Trang chỉ có **một sơ đồ lớp**. Thiết kế trung lập ngôn ngữ (dùng được cho C++ và Python).
 
 **Xem trực tuyến:** https://phuc11731510.github.io/sudoku-uml-engine/
 
@@ -34,6 +34,7 @@ Nếu sau khi các file được sửa mà trang vẫn hiện bản cũ, nhấn 
 | `common.js`, `diagram.js`, `main.js` | Mã trang (không dùng thư viện ngoài) |
 | `data/meta.json` | Tên, phiên bản, các gói (màu), các chặng đọc và kích thước chuẩn để co giãn bố cục |
 | `data/classes_*.json` | Từng lớp: thuộc tính, phương thức, tiền điều kiện, hậu điều kiện, ví dụ, cài đặt C++ và Python, bước đọc (`read`), vị trí ban đầu (`pos`) |
+| `data/classes_gui.json` | Các lớp giao diện PySide6: `MainWindow`, `BoardView`, `ControlPanel`, `NumberPad`, `StatsPanel` |
 | `data/classes_types.json` | Thẻ «Kiểu cơ bản» (`BasicTypes`): định nghĩa `Vertex`, `Color`, `ColorSet`, `CliqueId`, `Edge`, `Nanos` và các kiểu chứa |
 | `data/relations.json` | Các quan hệ giữa lớp |
 

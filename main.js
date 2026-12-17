@@ -41,7 +41,7 @@
       return;
     }
     const D = U.D;
-    document.title = 'UML Engine Sudoku';
+    document.title = 'UML Dự án Sudoku';
     U.tip.init();
     U.initDiagram();
     U.fitAll();
