@@ -473,6 +473,14 @@
       "label": "sinh Puzzle",
       "explain": "Kết quả của `generate()` là một `Puzzle` mới cùng số ô cho sẵn và cùng lời giải duy nhất.",
       "from": "PuzzleGenerator"
+    },
+    {
+      "id": "r61",
+      "from": "ControlPanel",
+      "to": "TieBreak",
+      "kind": "dependency",
+      "label": "kiểu phá hòa của DSATUR",
+      "explain": "`ControlPanel` tạo hai mục của `combo_pha_hoa` với dữ liệu là `TieBreak.LOWEST_INDEX` và `TieBreak.MOST_UNCOLORED_NEIGHBORS`; `MainWindow` đọc `currentData()` để truyền vào `SolverFactory.create(loai, pha_hoa)`."
     }
   ]
 }
