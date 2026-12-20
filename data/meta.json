@@ -2,7 +2,7 @@
   "meta": {
     "title": "Thiết kế UML của dự án Sudoku (tô màu đồ thị)",
     "version": "0.1",
-    "updated": "2026-12-17"
+    "updated": "2026-12-21"
   },
   "packages": [
     {
@@ -39,7 +39,7 @@
       "id": "gui",
       "name": "Giao diện đồ họa",
       "color": "#ec4899",
-      "description": "Cửa sổ PySide6: bàn cờ, bảng điều khiển, bảng nhập số, bảng thống kê; đọc đề và gọi bộ giải qua gói hỗ trợ."
+      "description": "Cửa sổ PySide6: bàn cờ, thẻ dòng sự kiện + dải nhánh, bảng điều khiển, bảng nhập số, bảng thống kê; đọc đề và gọi bộ giải qua gói hỗ trợ."
     }
   ],
   "readingStages": [

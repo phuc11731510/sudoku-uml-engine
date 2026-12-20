@@ -488,7 +488,157 @@
       "to": "ThongBaoDialog",
       "kind": "dependency",
       "label": "hiển thị thông báo",
-      "explain": "MainWindow gọi các phương thức tĩnh `thong_bao`, `thanh_cong`, `canh_bao`, `loi` của ThongBaoDialog để hiển thị phản hồi cho người dùng."
+      "explain": "MainWindow gọi các phương thức tĩnh `thong_bao`, `thanh_cong`, `canh_bao`, `loi` để hiển thị thông báo và `xac_nhan` cho hộp thoại hai nút Hủy/Đồng ý trước Reset/NEW GAME/Nhập đề."
+    },
+    {
+      "id": "r63",
+      "from": "MainWindow",
+      "to": "TracePanel",
+      "kind": "composition",
+      "label": "chứa thẻ dòng sự kiện",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "MainWindow tạo TracePanel và gắn trong boardCard dưới BoardView; nối nút ‹/› với lịch sử và cập nhật TracePanel mỗi bước."
+    },
+    {
+      "id": "r64",
+      "from": "MainWindow",
+      "to": "HistoryEntry",
+      "kind": "aggregation",
+      "label": "lịch sử từng bước",
+      "fromMult": "1",
+      "toMult": "*",
+      "explain": "MainWindow.lich_su giữ tối đa 1000 HistoryEntry (mốc ban đầu + từng sự kiện) để xem lại bàn cờ/thống kê/dòng sự kiện."
+    },
+    {
+      "id": "r65",
+      "from": "MainWindow",
+      "to": "BuocSuaO",
+      "kind": "aggregation",
+      "label": "hoàn tác / làm lại",
+      "fromMult": "1",
+      "toMult": "*",
+      "explain": "MainWindow.lich_su_sua và lich_su_lam_lai chứa các BuocSuaO do _dat_gia_tri_o() ghi; hoan_tac()/lam_lai() áp dụng lại."
+    },
+    {
+      "id": "r66",
+      "from": "MainWindow",
+      "to": "SolverTrace",
+      "kind": "dependency",
+      "label": "theo dõi sự kiện",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "MainWindow tạo SolverTrace khi bắt đầu giải hoặc Giải tới cuối, gọi `ghi_nhan()` cho mỗi StepEvent và `view_ket_qua_nhanh()` cho solve()."
+    },
+    {
+      "id": "r67",
+      "from": "MainWindow",
+      "to": "StepKind",
+      "kind": "dependency",
+      "label": "tự chốt quay lui",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "MainWindow kiểm tra `event.kind == StepKind.SOLUTION_FOUND` để tự gọi thêm `step()` lấy FINISHED ngay trong cùng thao tác Step/Auto."
+    },
+    {
+      "id": "r68",
+      "from": "TracePanel",
+      "to": "BranchStrip",
+      "kind": "composition",
+      "label": "chứa dải nhánh",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "TracePanel tạo BranchStrip và gọi `cap_nhat(view)` mỗi khi hiển thị TraceView."
+    },
+    {
+      "id": "r69",
+      "from": "TracePanel",
+      "to": "TraceView",
+      "kind": "dependency",
+      "label": "hiển thị view",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "TracePanel đổ dữ liệu TraceView lên badge, câu giải thích, dòng chi tiết, tóm tắt và BranchStrip."
+    },
+    {
+      "id": "r70",
+      "from": "BranchStrip",
+      "to": "FrameView",
+      "kind": "dependency",
+      "label": "vẽ khung đoán",
+      "fromMult": "1",
+      "toMult": "*",
+      "explain": "BranchStrip duyệt `view.khung` (các FrameView) để vẽ thanh đường đi, chip đoán và tooltip."
+    },
+    {
+      "id": "r71",
+      "from": "SolverTrace",
+      "to": "StepEvent",
+      "kind": "dependency",
+      "label": "nhận sự kiện",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "SolverTrace.ghi_nhan() nhận StepEvent (kind, vertex, color) để dựng TraceView."
+    },
+    {
+      "id": "r72",
+      "from": "SolverTrace",
+      "to": "SearchStats",
+      "kind": "dependency",
+      "label": "đọc hiệu số thống kê",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "SolverTrace đọc stats trước/sau để phân biệt ngõ cụt (deadEnds tăng) và đưa số nút/lần lùi vào câu chi tiết."
+    },
+    {
+      "id": "r73",
+      "from": "SolverTrace",
+      "to": "TraceView",
+      "kind": "dependency",
+      "label": "tạo TraceView",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "Mỗi lần ghi_nhan()/view_ket_qua_nhanh() trả về một TraceView bất biến."
+    },
+    {
+      "id": "r74",
+      "from": "SolverTrace",
+      "to": "FrameView",
+      "kind": "dependency",
+      "label": "tạo khung đoán",
+      "fromMult": "1",
+      "toMult": "*",
+      "explain": "SolverTrace chụp ngăn xếp `_frames` thành các FrameView trong TraceView.khung."
+    },
+    {
+      "id": "r75",
+      "from": "SolverTrace",
+      "to": "SolveResult",
+      "kind": "dependency",
+      "label": "chạy nhanh",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "view_ket_qua_nhanh() đọc SolveResult (status, stats, elapsedNanos) để tạo thẻ kết quả cho nút Giải tới cuối."
+    },
+    {
+      "id": "r76",
+      "from": "TraceView",
+      "to": "FrameView",
+      "kind": "aggregation",
+      "label": "gồm các khung",
+      "fromMult": "1",
+      "toMult": "*",
+      "explain": "TraceView.khung là tuple FrameView mô tả đường đi hiện tại."
+    },
+    {
+      "id": "r77",
+      "from": "HistoryEntry",
+      "to": "SearchStats",
+      "kind": "dependency",
+      "label": "bản sao thống kê",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "HistoryEntry.stats là bản sao độc lập của SearchStats tại mốc đó."
     }
   ]
 }
