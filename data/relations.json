@@ -689,6 +689,26 @@
       "fromMult": "1",
       "toMult": "1",
       "explain": "EventVisual đọc TraceView (thay_doi, nhan, nhan_loai, ung_vien, mau_truoc, ly_do, khung) để vẽ ô hành động, khít màu và lý do ngắn."
+    },
+    {
+      "id": "r83",
+      "from": "MainWindow",
+      "to": "FocusBangPhimFilter",
+      "kind": "dependency",
+      "label": "lọc focus bàn phím",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "MainWindow tạo FocusBangPhimFilter(_bo_loc_focus) và gắn lên các widget nhận focus để quyết định dynamic property focus_bang_phim."
+    },
+    {
+      "id": "r84",
+      "from": "ThongBaoDialog",
+      "to": "FocusBangPhimFilter",
+      "kind": "dependency",
+      "label": "lọc focus nút hộp thoại",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "ThongBaoDialog tự gắn FocusBangPhimFilter cho các nút của hộp thoại để viền focus chỉ hiện khi Tab."
     }
   ]
 }

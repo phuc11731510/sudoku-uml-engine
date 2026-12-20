@@ -16,7 +16,7 @@
         "K5. Khi bộ giải tồn tại (đang chạy, đã xong hoặc đang xem lại lịch sử) hoặc Auto đang chạy, khóa thuật toán/kiểu phá hòa và khóa nhập bàn cờ cho tới khi Reset.",
         "K6. Lịch sử bước giữ tối đa 1000 mốc; mỗi mốc là ảnh chụp 81 số + bản sao thống kê + TraceView.",
         "K7. Hoàn tác/làm lại chỉ áp dụng thao tác nhập của người dùng khi bàn cờ không khóa; khi focus ở ô nhập đề thì Ctrl+Z/Ctrl+Y thuộc về QLineEdit.",
-        "K8. `buoc_cho` (nửa bước) tối đa một bước: không làm đổi `board`/`lich_su` cho tới khi Step hoặc Auto chốt; khi đang có bước chờ thì Nửa bước và xem lại lịch sử bị tắt."
+        "K8. `buoc_cho` (nửa bước) tối đa một bước: không làm đổi `board`/`lich_su` cho tới khi Nửa bước (lần 2), Step hoặc Auto chốt; khi đang có bước chờ thì nút Nửa bước vẫn bật để chốt, còn ‹/› lịch sử bị tắt."
       ],
       "attributes": [
         {
@@ -257,7 +257,7 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Cập nhật 7 nút (Nửa bước/Step/Auto/Pause/Reset/Giải tới cuối/Kiểm tra): tắt Nửa bước khi đang Auto, có buoc_cho, đang xem lại hoặc đã xong; tắt Step/Auto/Giải tới cuối khi đã xong ở mốc hiện tại; khóa thuật toán/bàn cờ khi có bộ giải hoặc Auto; bật/tắt nút lịch sử khi không Auto và không có buoc_cho.",
+          "summary": "Cập nhật 7 nút: Nửa bước bật khi chưa xong/không Auto/không xem lại kể cả khi đang có buoc_cho (lần 2 để chốt, property cho_chot); Step/Auto/Giải tới cuối tắt khi đã xong ở mốc hiện tại; khóa thuật toán/bàn cờ khi có bộ giải hoặc Auto; bật/tắt nút lịch sử khi không Auto và không có buoc_cho.",
           "pre": [
             "Không có."
           ],
@@ -533,7 +533,7 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Nửa bước: nếu chưa Auto/không có bước chờ/không xem lại/không xong thì bảo đảm solver rồi gọi _tao_buoc_cho() + _hien_thi_buoc_cho() (xem trước, chưa tô)."
+          "summary": "Nửa bước: lần 1 (chưa có buoc_cho) bảo đảm solver rồi tạo xem trước và hiển thị; lần 2 (đang có buoc_cho) chốt bước đang xem trước như Step. Nút vẫn bật khi có bước chờ (property cho_chot=true); bị tắt khi Auto, đang xem lại lịch sử hoặc đã xong."
         },
         {
           "name": "_buoc_day_du",
@@ -563,7 +563,8 @@
         "Cửa sổ dùng `gui/assets/app_icon.svg` (bảng Sudoku 9×9 nền trắng, 4 ô màu vàng/ngọc/lam/hồng), sinh thêm `app_icon.ico` đa kích thước 16–256 px; `nap_icon()` chọn `.ico` và gắn cho QApplication, MainWindow, stats_window, ThongBaoDialog, header 44×44.",
         "NEW GAME sinh đề theo đúng mức độ trong combo_do_kho (Difficulty gắn trực tiếp vào item data); đã bỏ nút 'Độ khó' trùng chức năng. Nhập đề Sudoku với ô nhập trống bật chế độ nhập đề bằng tay trên bàn cờ.",
         "Đã bỏ nút Gợi ý và phương thức goi_y_sudoku (2026-12-21) để tinh gọn giao diện theo hướng minh họa thuật toán.",
-        "Từ 2026-12-21 có thêm: TracePanel trực quan dưới bàn cờ (EventVisual + BranchStrip), Nửa bước xem trước rồi Step mới tô/gỡ (BuocCho), lịch sử xem lại tối đa 1000 mốc, Giải tới cuối bằng solve(), hoàn tác/làm lại, xác nhận trước Reset/NEW GAME/Nhập đề, phím tắt Ctrl+Z/Ctrl+Y/Ctrl+R và Space/A/P/Esc/1–9/mũi tên, viền focus + thứ tự Tab, outline:none để bỏ khung chấm mặc định của Windows."
+        "Từ 2026-12-21 có thêm: TracePanel trực quan dưới bàn cờ (EventVisual + BranchStrip), Nửa bước xem trước rồi Step mới tô/gỡ (BuocCho), lịch sử xem lại tối đa 1000 mốc, Giải tới cuối bằng solve(), hoàn tác/làm lại, xác nhận trước Reset/NEW GAME/Nhập đề, phím tắt Ctrl+Z/Ctrl+Y/Ctrl+R và Space/A/P/Esc/1–9/mũi tên, viền focus + thứ tự Tab, outline:none để bỏ khung chấm mặc định của Windows.",
+        "Từ 2026-12-21 (sửa tiếp): Nửa bước bấm hai lần để xem trước rồi chốt (không bị disable khi có buoc_cho, tránh Qt chuyển focus sang Step); viền focus chỉ hiện khi focus đến từ bàn phím (Tab/Backtab/Shortcut) nhờ FocusBangPhimFilter + dynamic property focus_bang_phim, rê/click chuột không hiện viền focus."
       ],
       "read": 30,
       "stage": 6,
@@ -2057,6 +2058,47 @@
       "pos": [
         3500,
         1900
+      ]
+    },
+    {
+      "id": "FocusBangPhimFilter",
+      "stereotype": "class",
+      "package": "gui",
+      "status": "support",
+      "summary": "Bộ lọc sự kiện focus-bàn-phím: chỉ bật dynamic property focus_bang_phim khi widget nhận focus từ Tab/Backtab/Shortcut.",
+      "role": "Lắp trên mọi widget nhận focus của MainWindow và ThongBaoDialog; FocusIn với lý do TabFocusReason/BacktabFocusReason/ShortcutFocusReason đặt focus_bang_phim=true (QSS vẽ viền xanh 2 px), FocusOut hoặc focus bằng chuột đặt false; nhờ vậy nút không bị viền focus vô cớ khi click chuột và Step không bị viền khi focus bị chuyển do disable nút khác.",
+      "graph": "Không áp dụng cho đồ thị; trợ giúp trạng thái focus của nút giao diện.",
+      "invariants": [
+        "F1. focus_bang_phim chỉ true khi widget đang focus và lần nhận focus gần nhất đến từ bàn phím.",
+        "F2. Khi property đổi, gọi unpolish/polish widget để QSS cập nhật viền ngay."
+      ],
+      "attributes": [],
+      "methods": [
+        {
+          "name": "eventFilter",
+          "vis": "+",
+          "params": [
+            "obj: QObject",
+            "event: QEvent"
+          ],
+          "returns": "bool",
+          "summary": "Bắt FocusIn/FocusOut của widget được gắn, cập nhật property focus_bang_phim bằng _dat_focus_bang_phim(); luôn trả False để không chặn sự kiện."
+        }
+      ],
+      "impl": {
+        "cpp": "Event filter Qt.",
+        "python": "Kế thừa QObject trong gui/theme.py; kèm hàm _dat_focus_bang_phim(obj, bat) và cai_focus_bang_phim(goc, bo_loc) gắn cho mọi widget có focusPolicy != NoFocus."
+      },
+      "notes": [
+        "QSS dùng selector QPushButton#...[focus_bang_phim=\"true\"] thay cho :focus; outline:none vẫn giữ để bỏ khung chấm mặc định của Windows.",
+        "MainWindow tạo _bo_loc_focus và gọi cai_focus_bang_phim(self, ...) cuối __init__; ThongBaoDialog tự tạo bộ lọc riêng sau khi tạo nút."
+      ],
+      "read": 46,
+      "stage": 6,
+      "readWhy": "Cơ chế chỉ hiện viền focus khi dùng bàn phím cho mọi nút.",
+      "pos": [
+        4300,
+        1700
       ]
     }
   ]
