@@ -278,7 +278,8 @@
         "MainWindow nạp `nap_theme()` từ `gui/theme.py` (đọc `gui/theme.qss`, thay đường dẫn SVG trong `gui/assets/`) rồi áp dụng bằng `setStyleSheet`.",
         "Bố cục ba cột trong thẻ nền trắng bo góc: bàn cờ bên trái; cột giữa Quá trình giải + Bảng chọn số; cột phải Điều khiển. Bảng thống kê mở trong cửa sổ nhỏ riêng (QDialog không chặn), không chiếm chỗ bố cục.",
         "BoardView không còn thuộc tính `bang_mau`; màu bàn cờ theo trạng thái ô được định nghĩa bằng hằng số ở đầu `board_view.py`.",
-        "MainWindow tạo stats_window = QDialog chứa StatsPanel, căn giữa lần đầu và ẩn/hiện bằng nút ☰; stats_panel không nằm trong layout cột phải."
+        "MainWindow tạo stats_window = QDialog chứa StatsPanel, căn giữa lần đầu và ẩn/hiện bằng nút ☰; stats_panel không nằm trong layout cột phải.",
+        "Cửa sổ dùng biểu tượng `gui/assets/app_icon.svg` qua `nap_icon()`; biểu tượng được gắn cho QApplication, MainWindow, stats_window, ThongBaoDialog và hiện cạnh tiêu đề trên thanh đầu."
       ],
       "read": 30,
       "stage": 6,
@@ -703,6 +704,122 @@
       "pos": [
         4050,
         1700
+      ]
+    },
+    {
+      "id": "ThongBaoDialog",
+      "stereotype": "class",
+      "package": "gui",
+      "status": "support",
+      "summary": "Hộp thoại thông báo đồng bộ QSS thay cho QMessageBox mặc định, gồm tiêu đề, nội dung, chi tiết tùy chọn và badge phân loại.",
+      "role": "Hiển thị phản hồi cho mọi nút bấm (thành công, thông báo, cảnh báo, lỗi) với bố cục rõ ràng: badge màu theo loại, tiêu đề đậm, nội dung và chi tiết; nút Đóng. Có biểu tượng cửa sổ lấy từ `nap_icon()`.",
+      "graph": "Không áp dụng cho đồ thị; là thành phần giao diện.",
+      "invariants": [
+        "H1. Luôn có tiêu đề, nội dung và nút Đóng.",
+        "H2. Loại thông báo thuộc info, success, warning, error; badge đổi màu theo loại."
+      ],
+      "attributes": [],
+      "methods": [
+        {
+          "name": "__init__",
+          "vis": "+",
+          "params": [
+            "parent",
+            "tieu_de: str",
+            "noi_dung: str",
+            "chi_tiet: str = ''",
+            "loai: str = 'info'"
+          ],
+          "returns": "void",
+          "summary": "Dựng hộp thoại modal không có nút trợ giúp ngữ cảnh, nạp `nap_theme()`, tạo badge, tiêu đề, nội dung, chi tiết và nút Đóng.",
+          "pre": [
+            "Có QApplication."
+          ],
+          "post": [
+            "Hộp thoại sẵn sàng gọi `exec()`."
+          ]
+        },
+        {
+          "name": "hien",
+          "static": true,
+          "vis": "+",
+          "params": [
+            "parent",
+            "tieu_de: str",
+            "noi_dung: str",
+            "chi_tiet: str = ''",
+            "loai: str = 'info'"
+          ],
+          "returns": "int",
+          "summary": "Tạo và chạy hộp thoại ở chế độ modal, trả về mã kết quả `exec()`."
+        },
+        {
+          "name": "thong_bao",
+          "static": true,
+          "vis": "+",
+          "params": [
+            "parent",
+            "tieu_de",
+            "noi_dung",
+            "chi_tiet = ''"
+          ],
+          "returns": "int",
+          "summary": "Hộp thoại loại `info` (badge xanh dương, biểu tượng i)."
+        },
+        {
+          "name": "thanh_cong",
+          "static": true,
+          "vis": "+",
+          "params": [
+            "parent",
+            "tieu_de",
+            "noi_dung",
+            "chi_tiet = ''"
+          ],
+          "returns": "int",
+          "summary": "Hộp thoại loại `success` (badge xanh lá, dấu ✓)."
+        },
+        {
+          "name": "canh_bao",
+          "static": true,
+          "vis": "+",
+          "params": [
+            "parent",
+            "tieu_de",
+            "noi_dung",
+            "chi_tiet = ''"
+          ],
+          "returns": "int",
+          "summary": "Hộp thoại loại `warning` (badge cam, dấu !)."
+        },
+        {
+          "name": "loi",
+          "static": true,
+          "vis": "+",
+          "params": [
+            "parent",
+            "tieu_de",
+            "noi_dung",
+            "chi_tiet = ''"
+          ],
+          "returns": "int",
+          "summary": "Hộp thoại loại `error` (badge đỏ, dấu ×)."
+        }
+      ],
+      "impl": {
+        "cpp": "Lớp hộp thoại tùy biến với biểu tượng phân loại và bố cục tiêu đề/nội dung/chi tiết.",
+        "python": "Kế thừa `QDialog` của PySide6; gọi `nap_theme()` và `nap_icon()` trong `gui/theme.py`; các hằng kiểu và phương thức tĩnh `thong_bao`, `thanh_cong`, `canh_bao`, `loi`."
+      },
+      "notes": [
+        "Thay toàn bộ lời gọi QMessageBox trong `gui/main.py` để giao diện thống nhất và nội dung có chi tiết thay vì hộp thoại mặc định trống trải.",
+        "QSS của hộp thoại nằm trong `gui/theme.qss` với các selector `messageDialog`, `dialogBadge`, `dialogTitle`, `dialogText`, `dialogDetail`, `dialogButton`."
+      ],
+      "read": 35,
+      "stage": 6,
+      "readWhy": "Hộp thoại thông báo thống nhất cho phản hồi từ các nút bấm.",
+      "pos": [
+        4300,
+        1100
       ]
     }
   ]
