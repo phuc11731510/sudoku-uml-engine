@@ -6,7 +6,7 @@
       "package": "gui",
       "status": "support",
       "summary": "Cửa sổ chính của ứng dụng: ghép bàn cờ, bảng điều khiển, bảng nhập số, bảng thống kê và nối các nút với engine.",
-      "role": "Điều phối toàn bộ giao diện: nạp đề từ ngân hàng hoặc ô nhập, tạo bộ giải qua SolverFactory, chạy từng bước hay tự động, đặt lại, kiểm tra kết quả, gợi ý và sinh đề theo độ khó.",
+      "role": "Điều phối toàn bộ giao diện: nạp đề từ ngân hàng hoặc ô nhập, tạo bộ giải qua SolverFactory, chạy từng bước hay tự động, đặt lại, kiểm tra kết quả và sinh đề theo độ khó.",
       "graph": "Không áp dụng cho đồ thị; là lớp ngoài cùng của chương trình.",
       "invariants": [
         "K1. Ô cho sẵn của đề không bị nhập đè.",
@@ -68,7 +68,7 @@
           "name": "nhap_de_tay",
           "type": "bool",
           "vis": "+",
-          "summary": "Đang ở chế độ nhập đề bằng tay từ bàn cờ trống; bật khi bấm Nhập đề với ô chuỗi trống, tắt khi bắt đầu giải/Gợi ý/nạp đề mới."
+          "summary": "Đang ở chế độ nhập đề bằng tay từ bàn cờ trống; bật khi bấm Nhập đề với ô chuỗi trống, tắt khi bắt đầu giải hoặc nạp đề mới."
         },
         {
           "name": "stats_window",
@@ -165,13 +165,6 @@
           "params": [],
           "returns": "void",
           "summary": "Báo còn ô trống, có số trùng hàng/cột/khối hay đã hoàn thành hợp lệ."
-        },
-        {
-          "name": "goi_y_sudoku",
-          "vis": "+",
-          "params": [],
-          "returns": "void",
-          "summary": "Tắt chế độ nhập đề tay, xóa trạng thái giải cũ, kiểm tra trùng và còn ô trống, giải bàn cờ hiện tại bằng quay lui DSATUR rồi điền ô trống đầu tiên và đánh dấu ô gợi ý."
         },
         {
           "name": "an_hien_thong_ke",
@@ -291,7 +284,8 @@
         "Gọi `dat_app_user_model_id()` với AppUserModelID `Sudoku.GraphColoring.Desktop.1` trước khi tạo cửa sổ để Windows dùng biểu tượng `.ico` trên taskbar thay cho icon Python.",
         "NEW GAME sinh đề mới theo đúng mức độ trong `combo_do_kho`; đã bỏ nút 'Độ khó' trùng chức năng. Mức độ được gắn trực tiếp vào item data của combo qua `Difficulty`.",
         "Cửa sổ dùng `gui/assets/app_icon.svg` (bảng Sudoku 9×9 nền trắng, 4 ô màu vàng/ngọc/lam/hồng), sinh thêm `app_icon.ico` đa kích thước 16–256 px; `nap_icon()` chọn `.ico` và gắn cho QApplication, MainWindow, stats_window, ThongBaoDialog, header 44×44.",
-        "NEW GAME sinh đề theo đúng mức độ trong combo_do_kho (Difficulty gắn trực tiếp vào item data); đã bỏ nút 'Độ khó' trùng chức năng. Nhập đề Sudoku với ô nhập trống bật chế độ nhập đề bằng tay trên bàn cờ."
+        "NEW GAME sinh đề theo đúng mức độ trong combo_do_kho (Difficulty gắn trực tiếp vào item data); đã bỏ nút 'Độ khó' trùng chức năng. Nhập đề Sudoku với ô nhập trống bật chế độ nhập đề bằng tay trên bàn cờ.",
+        "Đã bỏ nút Gợi ý và phương thức goi_y_sudoku (2026-12-21) để tinh gọn giao diện theo hướng minh họa thuật toán."
       ],
       "read": 30,
       "stage": 6,
@@ -307,11 +301,11 @@
       "package": "gui",
       "status": "support",
       "summary": "Widget tự vẽ bàn cờ Sudoku 9×9 với nền trung tính, màu theo trạng thái ô, hiện số ứng viên khi bật công tắc và tô vàng các ô cùng số với ô đang chọn.",
-      "role": "Hiển thị bàn cờ bằng QPainter: nền trắng, lưới 9×9, số cho sẵn/người dùng/bộ giải/gợi ý theo màu chữ riêng, ô đang chọn nền xanh đậm, các ô cùng số tô vàng, ô trùng số nền đỏ chữ trắng; vẽ số ứng viên khi hien_ung_vien; nhận chuột và bàn phím.",
+      "role": "Hiển thị bàn cờ bằng QPainter: nền trắng, lưới 9×9, số cho sẵn/người dùng/bộ giải theo màu chữ riêng, ô đang chọn nền xanh đậm, các ô cùng số tô vàng, ô trùng số nền đỏ chữ trắng; vẽ số ứng viên khi hien_ung_vien; nhận chuột và bàn phím.",
       "graph": "Không vẽ đồ thị 81 đỉnh; chỉ thể hiện bàn cờ 9×9.",
       "invariants": [
         "V1. Ô cho sẵn không đổi giá trị khi người dùng thao tác.",
-        "V2. Ô do bộ giải điền hoặc được gợi ý không bị người dùng sửa.",
+        "V2. Ô do bộ giải điền không bị người dùng sửa.",
         "V3. Khi khoa_nhap đúng, mọi thao tác nhập/xóa từ bàn phím bị bỏ qua."
       ],
       "attributes": [
@@ -338,12 +332,6 @@
           "type": "set[tuple[int, int]]",
           "vis": "+",
           "summary": "Các ô do bộ giải điền."
-        },
-        {
-          "name": "hint_cells",
-          "type": "set[tuple[int, int]]",
-          "vis": "+",
-          "summary": "Các ô được chức năng gợi ý điền."
         },
         {
           "name": "user_cells",
@@ -442,17 +430,18 @@
         "python": "Kế thừa `QWidget` của PySide6; vẽ trong `paintEvent`, xử lý sự kiện chuột và phím."
       },
       "notes": [
-        "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý; khóa nhập khi bộ giải đang chạy.",
-        "Bỏ nền pastel theo từng chữ số: nền trắng/trung tính, chỉ dùng màu theo trạng thái (chọn ô, cùng số, bộ giải, gợi ý, trùng số).",
-        "Ô đang chọn nền `#2563EB` chữ trắng, viền `#1E3A8A`; các ô cùng số nền vàng `#FFD43B` chữ đậm tối; ô bộ giải nền `#ECFDF5` chữ `#047857`; ô gợi ý nền `#FFF7ED` chữ `#C2410C`; ô trùng số nền `#DC2626` chữ trắng; số người dùng nhập chữ xanh `#1D4ED8`.",
+        "Không nhận nhập số vào ô cho sẵn hoặc ô bộ giải đã điền; khóa nhập khi bộ giải đang chạy.",
+        "Bỏ nền pastel theo từng chữ số: nền trắng/trung tính, chỉ dùng màu theo trạng thái (chọn ô, cùng số, bộ giải, trùng số).",
+        "Ô đang chọn nền #2563EB chữ trắng, viền #1E3A8A; các ô cùng số nền vàng #FFD43B chữ đậm tối; ô bộ giải nền #ECFDF5 chữ #047857; ô trùng số nền #DC2626 chữ trắng; số người dùng nhập chữ xanh #1D4ED8.",
         "Số ứng viên chỉ vẽ khi hien_ung_vien đúng; màu xám `#64748B` (hoặc xanh nhạt `#DBEAFE` trong ô đang chọn).",
         "Bấm lại đúng ô đang chọn (hoặc nhấn Esc / bấm ngoài bàn cờ) sẽ bỏ chọn và tắt mọi tô sáng.",
         "Khi ô đang chọn có số d: ô khác chứa d tô vàng `#FFD43B`; ô trống có d là ứng viên tô nền nhẹ `#FFF9E8`; nếu công tắc ứng viên bật, chữ d trong ứng viên có nền `#FFE8A3` chữ `#92400E` đậm.",
-        "Khi `che_do_nhap_de` đúng (nhập đề tay), số nhập được ghi vào cả `board` và `given_board`, không nằm trong `user_cells`; nhập lại đúng số đó sẽ xóa số khỏi ô."
+        "Khi `che_do_nhap_de` đúng (nhập đề tay), số nhập được ghi vào cả `board` và `given_board`, không nằm trong `user_cells`; nhập lại đúng số đó sẽ xóa số khỏi ô.",
+        "Đã bỏ trạng thái ô gợi ý (hint_cells) cùng nút Gợi ý (2026-12-21)."
       ],
       "read": 31,
       "stage": 6,
-      "readWhy": "Bàn cờ hiển thị đề, nước đi của bộ giải và gợi ý cho người dùng.",
+      "readWhy": "Bàn cờ hiển thị đề và nước đi của bộ giải.",
       "pos": [
         3550,
         1100
@@ -463,7 +452,7 @@
       "stereotype": "class",
       "package": "gui",
       "status": "support",
-      "summary": "Vùng điều khiển dạng cuộn: nhập đề, nạp đề mẫu, chọn độ khó, chọn thuật toán, chọn kiểu phá hòa cho DSATUR, công tắc hiện số ứng viên và các nút Step/Auto/Pause/Reset/Kiểm tra/Gợi ý.",
+      "summary": "Vùng điều khiển dạng cuộn: nhập đề, nạp đề mẫu, chọn độ khó, chọn thuật toán, chọn kiểu phá hòa cho DSATUR, công tắc hiện số ứng viên và các nút Step/Auto/Pause/Reset/Kiểm tra.",
       "role": "Gom các widget nhập liệu, nút bấm, công tắc ứng viên dạng switch và nối tín hiệu với MainWindow; toàn bộ màu sắc/bo góc do theme QSS bên ngoài quy định.",
       "graph": "Không áp dụng cho đồ thị; là thanh điều khiển của giao diện.",
       "invariants": [
@@ -552,12 +541,6 @@
           "summary": "Nút kiểm tra bàn cờ đã hoàn thành hợp lệ chưa."
         },
         {
-          "name": "btn_goi_y",
-          "type": "QPushButton",
-          "vis": "+",
-          "summary": "Nút gợi ý một ô còn trống."
-        },
-        {
           "name": "chk_ung_vien",
           "type": "QCheckBox",
           "vis": "+",
@@ -570,12 +553,13 @@
         "python": "Kế thừa `QScrollArea` của PySide6; tạo các widget con trong `__init__`."
       },
       "notes": [
-        "Nhãn nút trên giao diện là Step, Auto, Pause, Reset, Kiểm tra kết quả, Gợi ý; nút New Game và Độ khó nằm ở phần trên.",
+        "Nhãn nút trên giao diện là Step, Auto, Pause, Reset, Kiểm tra kết quả; nút NEW GAME và độ khó nằm ở phần trên.",
         "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; MainWindow bật/tắt bằng `setVisible` mỗi khi thuật toán đổi.",
         "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; công tắc `chk_ung_vien` nằm dưới khung đó, luôn hiển thị.",
         "Giao diện dùng QSS tập trung `gui/theme.qss` (nạp qua `gui/theme.py`); không còn setStyleSheet inline trong widget.",
         "`nhan_trang_thai_ung_vien` hiển thị “Tắt”/“Bật” và đổi màu theo dynamic property `bat` khi công tắc thay đổi.",
-        "`combo_do_kho` lưu trực tiếp `Difficulty` trong item data; dưới combo có dòng nhắc `fieldHint` 'Chọn độ khó rồi bấm NEW GAME để tạo đề mới.' và nút `NEW GAME` đặt ngay trong khu vực ĐỘ KHÓ."
+        "`combo_do_kho` lưu trực tiếp `Difficulty` trong item data; dưới combo có dòng nhắc `fieldHint` 'Chọn độ khó rồi bấm NEW GAME để tạo đề mới.' và nút `NEW GAME` đặt ngay trong khu vực ĐỘ KHÓ.",
+        "Đã bỏ nút Gợi ý (2026-12-21)."
       ],
       "read": 32,
       "stage": 6,
@@ -614,7 +598,7 @@
         "python": "Kế thừa `QWidget` của PySide6; dùng `QGridLayout` cho chín nút."
       },
       "notes": [
-        "Nút số chỉ ghi vào ô nếu ô đó không phải ô cho sẵn, ô bộ giải điền hay ô gợi ý."
+        "Nút số chỉ ghi vào ô nếu ô đó không phải ô cho sẵn hoặc ô bộ giải điền."
       ],
       "read": 33,
       "stage": 6,

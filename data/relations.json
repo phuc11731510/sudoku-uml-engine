@@ -429,15 +429,15 @@
       "to": "SolveLimits",
       "kind": "dependency",
       "label": "giới hạn mặc định",
-      "explain": "MainWindow gọi `SolveLimits.defaults()` khi bắt đầu và khi gợi ý.",
+      "explain": "MainWindow gọi SolveLimits.defaults() khi bắt đầu giải (Step/Auto).",
       "from": "MainWindow"
     },
     {
       "id": "r56",
       "to": "SolveStatus",
       "kind": "dependency",
-      "label": "trạng thái SOLVED",
-      "explain": "`goi_y_sudoku()` kiểm tra `ket_qua.status != SolveStatus.SOLVED` để biết bàn cờ hiện tại có lời giải hay không.",
+      "label": "trạng thái kết quả",
+      "explain": "_mo_ta_ket_qua() và bước kết thúc dùng SolveStatus để hiển thị SOLVED/UNSOLVABLE/STUCK/LIMIT_REACHED/INVALID_PUZZLE.",
       "from": "MainWindow"
     },
     {
