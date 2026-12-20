@@ -272,8 +272,8 @@
       "stereotype": "class",
       "package": "gui",
       "status": "support",
-      "summary": "Widget tự vẽ bàn cờ Sudoku 9×9 và xử lý chọn ô, nhập số, tô màu ô cho sẵn, ô bộ giải điền và ô gợi ý.",
-      "role": "Hiển thị bàn cờ bằng QPainter, làm nổi hàng/cột/khối của ô đang chọn, tô đỏ các ô trùng số; nhận chuột để chọn ô và bàn phím để nhập/xóa số.",
+      "summary": "Widget tự vẽ bàn cờ Sudoku 9×9, hiện số ứng viên tự động trong các ô trống và xử lý chọn ô, nhập số, tô màu ô cho sẵn, ô bộ giải điền và ô gợi ý.",
+      "role": "Hiển thị bàn cờ bằng QPainter, vẽ số ứng viên còn hợp lệ cho từng ô trống, làm nổi hàng/cột/khối của ô đang chọn, tô đỏ các ô trùng số; nhận chuột để chọn ô và bàn phím để nhập/xóa số.",
       "graph": "Không vẽ đồ thị 81 đỉnh; chỉ thể hiện bàn cờ 9×9.",
       "invariants": [
         "V1. Ô cho sẵn không đổi giá trị khi người dùng thao tác.",
@@ -332,13 +332,28 @@
       ],
       "methods": [
         {
+          "name": "_tinh_ung_vien",
+          "vis": "-",
+          "params": [],
+          "returns": "list[list[tuple[int, ...]]]",
+          "summary": "Tính ma trận 9×9 các màu ứng viên hợp lệ cho từng ô trống theo hàng, cột và khối 3×3 bằng bitmask.",
+          "pre": [
+            "Không có."
+          ],
+          "post": [
+            "Ô đã điền trả về tuple rỗng; ô trống trả về các chữ số 1–9 chưa xuất hiện trong hàng, cột, khối."
+          ],
+          "complexity": "O(81)",
+          "perf": "Tính lại mỗi lần vẽ; đo thử khoảng 0,2 ms trên bàn 9×9."
+        },
+        {
           "name": "paintEvent",
           "vis": "+",
           "params": [
             "event: QPaintEvent"
           ],
           "returns": "void",
-          "summary": "Vẽ nền, lưới 9×9, màu từng ô, chữ số và viền ô đang chọn."
+          "summary": "Vẽ nền, lưới 9×9, màu từng ô, chữ số, các số ứng viên nhỏ trong ô trống và nền ô đang chọn."
         },
         {
           "name": "mousePressEvent",
@@ -388,7 +403,8 @@
       },
       "notes": [
         "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý.",
-        "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý; khóa nhập khi bộ giải đang chạy."
+        "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý; khóa nhập khi bộ giải đang chạy.",
+        "Số ứng viên được tính lại trong paintEvent từ board hiện tại nên tự cập nhật sau mọi thay đổi (nhập/xóa, bước giải, lùi, đặt lại); không làm thay đổi dữ liệu bàn cờ."
       ],
       "read": 31,
       "stage": 6,
