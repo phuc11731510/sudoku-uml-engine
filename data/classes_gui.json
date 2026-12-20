@@ -274,7 +274,10 @@
         "Khi tạo bộ giải, `MainWindow` đọc `combo_pha_hoa.currentData()` và truyền vào `SolverFactory.create(loai, pha_hoa)`; với thuật toán không phải DSATUR, `SolverFactory` bỏ qua tham số này.",
         "Trạng thái kết thúc hiển thị theo SolveStatus: Đã giải xong / Vô nghiệm / Bị kẹt / Chạm giới hạn / Đề không hợp lệ.",
         "Khi bắt đầu giải, MainWindow khóa ô chọn thuật toán, kiểu phá hòa và khóa nhập/xóa bàn cờ; Reset hoặc nạp đề mới mở khóa lại.",
-        "MainWindow nối tín hiệu `chk_ung_vien.toggled` với `cap_nhat_hien_ung_vien`; công tắc mặc định tắt và giữ trạng thái khi đổi đề/đặt lại."
+        "MainWindow nối tín hiệu `chk_ung_vien.toggled` với `cap_nhat_hien_ung_vien`; công tắc mặc định tắt và giữ trạng thái khi đổi đề/đặt lại.",
+        "MainWindow nạp `nap_theme()` từ `gui/theme.py` (đọc `gui/theme.qss`, thay đường dẫn SVG trong `gui/assets/`) rồi áp dụng bằng `setStyleSheet`.",
+        "Bố cục ba cột trong thẻ nền trắng bo góc: bàn cờ bên trái; cột giữa Quá trình giải + Bảng chọn số; cột phải Thống kê (ẩn mặc định) + Điều khiển; thanh tiêu đề có nút ☰ ẩn/hiện thống kê.",
+        "BoardView không còn thuộc tính `bang_mau`; màu bàn cờ theo trạng thái ô được định nghĩa bằng hằng số ở đầu `board_view.py`."
       ],
       "read": 30,
       "stage": 6,
@@ -289,8 +292,8 @@
       "stereotype": "class",
       "package": "gui",
       "status": "support",
-      "summary": "Widget tự vẽ bàn cờ Sudoku 9×9, hiện số ứng viên tự động trong các ô trống và xử lý chọn ô, nhập số, tô màu ô cho sẵn, ô bộ giải điền và ô gợi ý.",
-      "role": "Hiển thị bàn cờ bằng QPainter, làm nổi hàng/cột/khối và các ô cùng số với ô đang chọn, tô đỏ ô trùng số; có thể vẽ số ứng viên cho ô trống theo công tắc bật/tắt; nhận chuột để chọn ô và bàn phím để nhập/xóa số.",
+      "summary": "Widget tự vẽ bàn cờ Sudoku 9×9 với nền trung tính, màu theo trạng thái ô, hiện số ứng viên khi bật công tắc và tô vàng các ô cùng số với ô đang chọn.",
+      "role": "Hiển thị bàn cờ bằng QPainter: nền trắng, lưới 9×9, số cho sẵn/người dùng/bộ giải/gợi ý theo màu chữ riêng, ô đang chọn nền xanh đậm, các ô cùng số tô vàng, ô trùng số nền đỏ chữ trắng; vẽ số ứng viên khi hien_ung_vien; nhận chuột và bàn phím.",
       "graph": "Không vẽ đồ thị 81 đỉnh; chỉ thể hiện bàn cờ 9×9.",
       "invariants": [
         "V1. Ô cho sẵn không đổi giá trị khi người dùng thao tác.",
@@ -335,12 +338,6 @@
           "summary": "Các ô người dùng tự nhập."
         },
         {
-          "name": "bang_mau",
-          "type": "dict[int, str]",
-          "vis": "+",
-          "summary": "Màu nền cho từng chữ số 1–9."
-        },
-        {
           "name": "khoa_nhap",
           "type": "bool",
           "vis": "+",
@@ -367,7 +364,7 @@
             "Ô đã điền trả về tuple rỗng; ô trống trả về các chữ số 1–9 chưa xuất hiện trong hàng, cột, khối."
           ],
           "complexity": "O(81)",
-          "perf": "Tính lại mỗi lần vẽ; đo thử khoảng 0,2 ms trên bàn 9×9."
+          "perf": "Tính lại mỗi lần vẽ khi công tắc bật; đo thử khoảng 0,2 ms trên bàn 9×9."
         },
         {
           "name": "paintEvent",
@@ -376,7 +373,7 @@
             "event: QPaintEvent"
           ],
           "returns": "void",
-          "summary": "Vẽ nền, lưới 9×9, màu từng ô, chữ số, làm nổi các ô cùng số với ô đang chọn; vẽ số ứng viên nhỏ trong ô trống khi hien_ung_vien đúng; vẽ viền ô đang chọn."
+          "summary": "Vẽ nền, lưới 9×9, màu theo trạng thái ô, chữ số, các ô cùng số tô vàng, viền ô đang chọn; vẽ số ứng viên nhỏ trong ô trống khi hien_ung_vien đúng."
         },
         {
           "name": "mousePressEvent",
@@ -425,10 +422,10 @@
         "python": "Kế thừa `QWidget` của PySide6; vẽ trong `paintEvent`, xử lý sự kiện chuột và phím."
       },
       "notes": [
-        "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý.",
         "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý; khóa nhập khi bộ giải đang chạy.",
-        "Số ứng viên được tính lại trong paintEvent từ board hiện tại nên tự cập nhật sau mọi thay đổi (nhập/xóa, bước giải, lùi, đặt lại); không làm thay đổi dữ liệu bàn cờ.",
-        "Ô cùng số với ô đang chọn được tô vàng `#FFE082`; ô đang chọn nền `#A8C7FA` kèm viền xanh `#2563EB`; số ứng viên chỉ vẽ khi công tắc bật."
+        "Bỏ nền pastel theo từng chữ số: nền trắng/trung tính, chỉ dùng màu theo trạng thái (chọn ô, cùng số, bộ giải, gợi ý, trùng số).",
+        "Ô đang chọn nền `#2563EB` chữ trắng, viền `#1E3A8A`; các ô cùng số nền vàng `#FFD43B` chữ đậm tối; ô bộ giải nền `#ECFDF5` chữ `#047857`; ô gợi ý nền `#FFF7ED` chữ `#C2410C`; ô trùng số nền `#DC2626` chữ trắng; số người dùng nhập chữ xanh `#1D4ED8`.",
+        "Số ứng viên chỉ vẽ khi hien_ung_vien đúng; màu xám `#64748B` (hoặc xanh nhạt `#DBEAFE` trong ô đang chọn)."
       ],
       "read": 31,
       "stage": 6,
@@ -443,8 +440,8 @@
       "stereotype": "class",
       "package": "gui",
       "status": "support",
-      "summary": "Vùng điều khiển bên phải: nhập đề, nạp đề mẫu, chọn độ khó, chọn thuật toán, chọn kiểu phá hòa cho DSATUR và các nút Step/Auto/Pause/Reset/Kiểm tra/Gợi ý.",
-      "role": "Gom các widget nhập liệu, nút bấm và khung chọn kiểu phá hòa; MainWindow đọc dữ liệu từ ô nhập, ô chọn và nối tín hiệu nút bấm với các phương thức xử lý.",
+      "summary": "Vùng điều khiển dạng cuộn: nhập đề, nạp đề mẫu, chọn độ khó, chọn thuật toán, chọn kiểu phá hòa cho DSATUR, công tắc hiện số ứng viên và các nút Step/Auto/Pause/Reset/Kiểm tra/Gợi ý.",
+      "role": "Gom các widget nhập liệu, nút bấm, công tắc ứng viên dạng switch và nối tín hiệu với MainWindow; toàn bộ màu sắc/bo góc do theme QSS bên ngoài quy định.",
       "graph": "Không áp dụng cho đồ thị; là thanh điều khiển của giao diện.",
       "invariants": [
         "C1. Ô nhập đề giới hạn 81 ký tự.",
@@ -547,7 +544,7 @@
           "name": "chk_ung_vien",
           "type": "QCheckBox",
           "vis": "+",
-          "summary": "Công tắc “Hiện số ứng viên”; mặc định tắt, phát tín hiệu toggled cho MainWindow."
+          "summary": "Công tắc dạng pill switch (SVG + QSS) “Hiện số ứng viên”; mặc định tắt, phát tín hiệu toggled cho MainWindow."
         }
       ],
       "methods": [],
@@ -558,7 +555,9 @@
       "notes": [
         "Nhãn nút trên giao diện là Step, Auto, Pause, Reset, Kiểm tra kết quả, Gợi ý; nút New Game và Độ khó nằm ở phần trên.",
         "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; MainWindow bật/tắt bằng `setVisible` mỗi khi thuật toán đổi.",
-        "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; công tắc `chk_ung_vien` nằm dưới khung đó, luôn hiển thị."
+        "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; công tắc `chk_ung_vien` nằm dưới khung đó, luôn hiển thị.",
+        "Giao diện dùng QSS tập trung `gui/theme.qss` (nạp qua `gui/theme.py`); không còn setStyleSheet inline trong widget.",
+        "`nhan_trang_thai_ung_vien` hiển thị “Tắt”/“Bật” và đổi màu theo dynamic property `bat` khi công tắc thay đổi."
       ],
       "read": 32,
       "stage": 6,
