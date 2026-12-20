@@ -15,7 +15,8 @@
         "K4. Khi thuật toán là DSATUR, bộ giải nhận đúng kiểu phá hòa đang chọn.",
         "K5. Khi bộ giải tồn tại (đang chạy, đã xong hoặc đang xem lại lịch sử) hoặc Auto đang chạy, khóa thuật toán/kiểu phá hòa và khóa nhập bàn cờ cho tới khi Reset.",
         "K6. Lịch sử bước giữ tối đa 1000 mốc; mỗi mốc là ảnh chụp 81 số + bản sao thống kê + TraceView.",
-        "K7. Hoàn tác/làm lại chỉ áp dụng thao tác nhập của người dùng khi bàn cờ không khóa; khi focus ở ô nhập đề thì Ctrl+Z/Ctrl+Y thuộc về QLineEdit."
+        "K7. Hoàn tác/làm lại chỉ áp dụng thao tác nhập của người dùng khi bàn cờ không khóa; khi focus ở ô nhập đề thì Ctrl+Z/Ctrl+Y thuộc về QLineEdit.",
+        "K8. `buoc_cho` (nửa bước) tối đa một bước: không làm đổi `board`/`lich_su` cho tới khi Step hoặc Auto chốt; khi đang có bước chờ thì Nửa bước và xem lại lịch sử bị tắt."
       ],
       "attributes": [
         {
@@ -59,6 +60,12 @@
           "type": "SolverTrace | None",
           "vis": "+",
           "summary": "Bộ theo dõi sự kiện và các khung đoán của lần giải hiện tại."
+        },
+        {
+          "name": "buoc_cho",
+          "type": "BuocCho | None",
+          "vis": "+",
+          "summary": "Bước đã chạy trên bộ giải nhưng chưa áp dụng (đang xem trước bằng Nửa bước/Step lần đầu)."
         },
         {
           "name": "lich_su",
@@ -151,14 +158,14 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Nếu đang xem lại lịch sử thì tiến một mốc lịch sử; nếu chưa có bộ giải thì tạo SolverTrace + mốc ban đầu rồi gọi _thuc_hien_buoc_that(); xử lý lỗi và thông báo."
+          "summary": "Step: nếu đang xem lại lịch sử thì tiến một mốc; nếu có buoc_cho thì chốt (append lịch sử, cập nhật bàn cờ/thống kê/TracePanel, hiện hộp thoại nếu xong); nếu chưa có thì chuẩn bị nửa bước xem trước (chưa tô ngay)."
         },
         {
           "name": "bat_tu_dong",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Bật timer 300 ms; cho phép phát lại khi đang xem lại lịch sử; không bật khi bộ giải đã xong ở mốc hiện tại; tắt nhập đề tay nếu đang bật."
+          "summary": "Bật timer 300 ms để tự chạy bước đầy đủ (bỏ qua pha xem trước); nếu đang có buoc_cho thì nhịp đầu chốt bước đó; cho phép phát lại khi xem lịch sử; không bật khi đã xong ở mốc hiện tại."
         },
         {
           "name": "tam_dung",
@@ -172,14 +179,14 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Một nhịp timer: gọi buoc_tiep_theo(); dừng timer nếu không có bộ giải hoặc bộ giải đã xong và không còn mốc lịch sử phía sau."
+          "summary": "Một nhịp timer: chốt buoc_cho nếu có, hoặc phát lại một mốc lịch sử, hoặc chạy trọn một bước đầy đủ bằng _buoc_day_du(); dừng timer khi không còn bộ giải hoặc đã xong ở mốc hiện tại."
         },
         {
           "name": "reset_tat_ca",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Hỏi xác nhận nếu bàn cờ đã bị sửa/bộ giải đã chạy; xóa trạng thái giải (timer, solver, trace, lịch sử bước, hoàn tác, thống kê) rồi board.reset_board()."
+          "summary": "Hỏi xác nhận nếu bàn cờ đã bị sửa/bộ giải đã chạy (kể cả đang xem trước); xóa trạng thái giải (timer, solver, trace, buoc_cho, lịch sử bước, hoàn tác, thống kê) rồi board.reset_board()."
         },
         {
           "name": "nhap_so_tu_ban_phim",
@@ -250,7 +257,7 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Cập nhật Step/Auto/Pause/Giải tới cuối, khóa thuật toán/kiểu phá hòa và bàn cờ khi có bộ giải hoặc Auto, bật/tắt nút lịch sử ‹/›.",
+          "summary": "Cập nhật 7 nút (Nửa bước/Step/Auto/Pause/Reset/Giải tới cuối/Kiểm tra): tắt Nửa bước khi đang Auto, có buoc_cho, đang xem lại hoặc đã xong; tắt Step/Auto/Giải tới cuối khi đã xong ở mốc hiện tại; khóa thuật toán/bàn cờ khi có bộ giải hoặc Auto; bật/tắt nút lịch sử khi không Auto và không có buoc_cho.",
           "pre": [
             "Không có."
           ],
@@ -264,7 +271,7 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Dừng timer, xóa solver/trace/lịch sử bước/lịch sử hoàn tác, xóa last_change/guess_cells, reset TracePanel/StatsPanel và cập nhật nút.",
+          "summary": "Dừng timer, xóa solver/trace/buoc_cho/lịch sử bước/lịch sử hoàn tác, xóa last_change/guess_cells/preview, reset TracePanel/StatsPanel và cập nhật nút.",
           "pre": [
             "Không có."
           ],
@@ -430,43 +437,25 @@
           "summary": "Khôi phục board, solver_cells, last_change, guess_cells, TraceView, StatsPanel và trạng thái nút từ lịch sử; đánh dấu “đang xem lại” nếu không ở mốc cuối."
         },
         {
-          "name": "_ghi_nhan_su_kien",
-          "vis": "+",
-          "params": [
-            "event: StepEvent",
-            "board_truoc: list[list[int]]",
-            "stats_truoc: SearchStats"
-          ],
-          "returns": "void",
-          "summary": "Sao chép stats sau bước, lấy board sau bước và trạng thái kết quả, gọi trace.ghi_nhan() rồi thêm vào lịch sử."
-        },
-        {
-          "name": "_thuc_hien_buoc_that",
-          "vis": "+",
-          "params": [],
-          "returns": "void",
-          "summary": "Gọi solver.step(), ghi nhận sự kiện; nếu là SOLUTION_FOUND ở quay lui thì gọi thêm step() lấy FINISHED; hiển thị mốc mới và nếu kết thúc thì dừng timer + hiện hộp thoại kết quả."
-        },
-        {
           "name": "buoc_truoc_lich_su",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Nút ‹: lùi một mốc lịch sử khi không Auto và còn mốc trước."
+          "summary": "Nút ‹: lùi một mốc lịch sử khi không Auto và không có buoc_cho."
         },
         {
           "name": "buoc_sau_lich_su",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Nút ›: tiến một mốc lịch sử khi không Auto và còn mốc sau."
+          "summary": "Nút ›: tiến một mốc lịch sử khi không Auto và không có buoc_cho."
         },
         {
           "name": "giai_toi_cuoi",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Dừng timer, dựng đề gốc, tạo bộ giải mới và gọi solve() ngay; xử lý INVALID_PUZZLE; thay solver, xóa lịch sử bước/hoàn tác, điền bàn cờ cuối, hiện TraceView “Chạy nhanh” (có ms), cập nhật StatsPanel, tự mở stats_window và báo statusBar."
+          "summary": "Dừng timer, hủy buoc_cho/preview, dựng đề gốc, tạo bộ giải mới và gọi solve() ngay; xử lý INVALID_PUZZLE; thay solver, xóa lịch sử bước/hoàn tác, điền bàn cờ cuối, hiện TraceView “Chạy nhanh” (có ms), cập nhật StatsPanel, tự mở stats_window và báo statusBar."
         },
         {
           "name": "xu_ly_esc",
@@ -483,6 +472,75 @@
           ],
           "returns": "void",
           "summary": "Xử lý lệnh từ BoardView: esc/step/auto/pause nếu nút tương ứng đang bật."
+        },
+        {
+          "name": "_tao_muc_lich_su",
+          "vis": "+",
+          "params": [
+            "event: StepEvent",
+            "board_truoc: list[list[int]]",
+            "stats_truoc: SearchStats"
+          ],
+          "returns": "HistoryEntry",
+          "summary": "Sao chép stats sau bước, lấy board sau bước + trạng thái kết quả, gọi trace.ghi_nhan() và đóng gói HistoryEntry (chưa thêm vào lịch sử)."
+        },
+        {
+          "name": "_dam_bao_solver",
+          "vis": "+",
+          "params": [],
+          "returns": "bool",
+          "summary": "Nếu chưa có solver: dựng Puzzle từ _chuoi_de_goc(), tạo solver + begin(), báo lỗi INVALID nếu board None, tạo trace + mốc ban đầu; trả True nếu sẵn sàng."
+        },
+        {
+          "name": "_tao_buoc_cho",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Gọi solver.step() (và thêm step() FINISHED nếu gặp SOLUTION_FOUND ở quay lui) để dựng BuocCho gồm các HistoryEntry và view xem trước, ket_thuc; chưa đổi bàn cờ/lịch sử."
+        },
+        {
+          "name": "_tao_xem_truoc",
+          "vis": "+",
+          "params": [
+            "view: TraceView"
+          ],
+          "returns": "XemTruocO",
+          "summary": "Tạo dữ liệu vẽ xem trước trên bàn cờ: assign/unassign theo thay_doi; blocked gồm các ô trống hết ứng viên khi sắp bị kẹt; finish cho chốt lời giải/kết thúc."
+        },
+        {
+          "name": "_hien_thi_buoc_cho",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Đặt board.preview, xóa last_change, đổ TracePanel chế độ xem trước, StatsPanel trạng thái “Đang xem trước” và cập nhật nút; chưa đổi lịch sử/bàn cờ đã chốt."
+        },
+        {
+          "name": "_hien_thong_bao_ket_thuc",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Lấy solver.result(), cập nhật nút và hiện ThongBaoDialog thành công/cảnh báo kèm số nút và số lần lùi."
+        },
+        {
+          "name": "_hoan_tat_buoc_cho",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Chốt BuocCho: append các HistoryEntry vào lịch sử (giới hạn 1000), xóa preview, hiển thị mốc cuối; nếu ket_thuc thì dừng timer và hiện hộp thoại kết quả."
+        },
+        {
+          "name": "nua_buoc",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Nửa bước: nếu chưa Auto/không có bước chờ/không xem lại/không xong thì bảo đảm solver rồi gọi _tao_buoc_cho() + _hien_thi_buoc_cho() (xem trước, chưa tô)."
+        },
+        {
+          "name": "_buoc_day_du",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Một bước đầy đủ cho Auto: chốt buoc_cho nếu có, ngược lại chuẩn bị rồi chốt ngay trong cùng nhịp."
         }
       ],
       "impl": {
@@ -505,7 +563,7 @@
         "Cửa sổ dùng `gui/assets/app_icon.svg` (bảng Sudoku 9×9 nền trắng, 4 ô màu vàng/ngọc/lam/hồng), sinh thêm `app_icon.ico` đa kích thước 16–256 px; `nap_icon()` chọn `.ico` và gắn cho QApplication, MainWindow, stats_window, ThongBaoDialog, header 44×44.",
         "NEW GAME sinh đề theo đúng mức độ trong combo_do_kho (Difficulty gắn trực tiếp vào item data); đã bỏ nút 'Độ khó' trùng chức năng. Nhập đề Sudoku với ô nhập trống bật chế độ nhập đề bằng tay trên bàn cờ.",
         "Đã bỏ nút Gợi ý và phương thức goi_y_sudoku (2026-12-21) để tinh gọn giao diện theo hướng minh họa thuật toán.",
-        "Từ 2026-12-21 có thêm: TracePanel dưới bàn cờ (dòng sự kiện + dải nhánh), lịch sử xem lại tối đa 1000 mốc, nút Giải tới cuối bằng solve(), hoàn tác/làm lại (BuocSuaO), xác nhận trước Reset/NEW GAME/Nhập đề, phím tắt Ctrl+Z/Ctrl+Y/Ctrl+R và Space/A/P/Esc/1–9/mũi tên khi bàn cờ có focus, viền focus + thứ tự Tab."
+        "Từ 2026-12-21 có thêm: TracePanel trực quan dưới bàn cờ (EventVisual + BranchStrip), Nửa bước xem trước rồi Step mới tô/gỡ (BuocCho), lịch sử xem lại tối đa 1000 mốc, Giải tới cuối bằng solve(), hoàn tác/làm lại, xác nhận trước Reset/NEW GAME/Nhập đề, phím tắt Ctrl+Z/Ctrl+Y/Ctrl+R và Space/A/P/Esc/1–9/mũi tên, viền focus + thứ tự Tab, outline:none để bỏ khung chấm mặc định của Windows."
       ],
       "read": 30,
       "stage": 6,
@@ -527,7 +585,8 @@
         "V1. Ô cho sẵn không đổi giá trị khi người dùng thao tác.",
         "V2. Ô do bộ giải điền không bị người dùng sửa.",
         "V3. Khi khoa_nhap đúng, mọi thao tác nhập/xóa gửi lên MainWindow bị chặn và báo khóa.",
-        "V4. last_change/guess_cells chỉ phục vụ hiển thị, không làm đổi dữ liệu đề; tỉ lệ vẽ và bắt chuột dùng chung TY_LE_BAN_CO = 0.92."
+        "V4. last_change/guess_cells chỉ phục vụ hiển thị, không làm đổi dữ liệu đề; tỉ lệ vẽ và bắt chuột dùng chung TY_LE_BAN_CO = 0.92.",
+        "V5. preview chỉ phục vụ vẽ; không đổi dữ liệu đề và bị xóa khi chốt bước, reset hoặc nạp đề mới."
       ],
       "attributes": [
         {
@@ -565,6 +624,12 @@
           "type": "tuple[str, int, int, int] | None",
           "vis": "+",
           "summary": "Ô vừa thay đổi ở bước gần nhất: ('assign'/'unassign', hàng, cột, màu)."
+        },
+        {
+          "name": "preview",
+          "type": "XemTruocO | None",
+          "vis": "+",
+          "summary": "Thông tin nửa bước đang xem trước để vẽ trực tiếp ô sắp tô/gỡ hoặc ô bị chặn."
         },
         {
           "name": "guess_cells",
@@ -632,7 +697,7 @@
             "event: QPaintEvent"
           ],
           "returns": "void",
-          "summary": "Vẽ nền, lưới 9×9, màu theo trạng thái ô, chữ số, chấm vàng ô đoán, số ứng viên, viền ô vừa thay đổi (xanh lá/đỏ nét đứt + bóng số vừa gỡ), rồi viền ô đang chọn; kích thước bàn cờ dùng TY_LE_BAN_CO = 0.92."
+          "summary": "Vẽ nền, lưới 9×9, màu theo trạng thái ô, chữ số, chấm vàng ô đoán, ứng viên, viền ô vừa thay đổi, viền xem trước nửa bước (tím nét đứt cho ô sắp tô kèm các khít ứng viên, đỏ cho ô sắp gỡ/bị chặn, dấu × cho ô bị chặn), rồi viền ô đang chọn; kích thước dùng TY_LE_BAN_CO = 0.92."
         },
         {
           "name": "mousePressEvent",
@@ -659,14 +724,14 @@
             "chuoi_de: str"
           ],
           "returns": "void",
-          "summary": "Gọi kiem_tra_chuoi_de rồi đặt đề mới, xóa các dấu cũ, last_change và guess_cells."
+          "summary": "Gọi kiem_tra_chuoi_de rồi đặt đề mới, xóa các dấu cũ, last_change, guess_cells và preview."
         },
         {
           "name": "reset_board",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Đưa bàn cờ về given_board và xóa các tập ô đã đánh dấu, last_change, guess_cells, selected_cell."
+          "summary": "Đưa bàn cờ về given_board và xóa các tập ô đã đánh dấu, last_change, guess_cells, preview, selected_cell."
         },
         {
           "name": "tim_o_trung",
@@ -709,7 +774,8 @@
         "Khi `che_do_nhap_de` đúng (nhập đề tay), số nhập được ghi vào cả `board` và `given_board`, không nằm trong `user_cells`; nhập lại đúng số đó sẽ xóa số khỏi ô.",
         "Từ 2026-12-21: last_change vẽ viền xanh lá #059669 cho ASSIGN, viền đỏ nét đứt #DC2626 + bóng số màu đỏ alpha 90 (khi tắt ứng viên) cho UNASSIGN; guess_cells vẽ chấm vàng #F59E0B bán kính max(2, o*0.055) ở góc trên-phải.",
         "Trên cửa sổ 1200×800, BoardView đo được 514×499; bàn cờ vẽ vuông ~459 px với TY_LE_BAN_CO = 0.92 dùng chung cho paintEvent và mousePressEvent; TracePanel cao 166 px nằm ngay dưới.",
-        "Bàn phím bàn cờ: mũi tên di chuyển ô chọn (kể cả khi khóa để quan sát), Esc báo MainWindow bỏ chọn/dừng Auto, Space/A/P phát lệnh, 1–9 phát nhập số, Backspace/Delete phát xóa; Ctrl/Alt/Meta nhường cho QShortcut/lớp cha."
+        "Bàn phím bàn cờ: mũi tên di chuyển ô chọn (kể cả khi khóa để quan sát), Esc báo MainWindow bỏ chọn/dừng Auto, Space/A/P phát lệnh, 1–9 phát nhập số, Backspace/Delete phát xóa; Ctrl/Alt/Meta nhường cho QShortcut/lớp cha.",
+        "Từ 2026-12-21 bổ sung preview (XemTruocO): ô sắp tô nền #EEF2FF viền tím nét đứt #4F46E5, bên trong vẽ 3×3 khít ứng viên với màu sẽ chọn được tô #4F46E5; ô sắp gỡ nền #FEE2E2 viền đỏ nét đứt + chữ đỏ; ô bị chặn (sắp kẹt) nền đỏ nhạt viền đỏ nét đứt + dấu ×."
       ],
       "read": 31,
       "stage": 6,
@@ -724,7 +790,7 @@
       "stereotype": "class",
       "package": "gui",
       "status": "support",
-      "summary": "Vùng điều khiển dạng cuộn: nhập đề, nạp đề mẫu, chọn độ khó, chọn thuật toán, chọn kiểu phá hòa cho DSATUR, công tắc hiện số ứng viên và các nút Step/Auto/Pause/Reset/Giải tới cuối/Kiểm tra kết quả.",
+      "summary": "Vùng điều khiển dạng cuộn: nhập đề, nạp đề mẫu, chọn độ khó, chọn thuật toán, chọn kiểu phá hòa cho DSATUR, công tắc hiện số ứng viên và các nút Nửa bước/Step/Auto/Pause/Reset/Giải tới cuối/Kiểm tra kết quả.",
       "role": "Gom các widget nhập liệu, nút bấm, công tắc ứng viên dạng switch và nối tín hiệu với MainWindow; toàn bộ màu sắc/bo góc do theme QSS bên ngoài quy định.",
       "graph": "Không áp dụng cho đồ thị; là thanh điều khiển của giao diện.",
       "invariants": [
@@ -783,6 +849,12 @@
           "summary": "Khung riêng chứa các nút quá trình giải."
         },
         {
+          "name": "btn_nua_buoc",
+          "type": "QPushButton",
+          "vis": "+",
+          "summary": "Nút “Nửa bước”: xem trước ô sắp chọn/tô hoặc gỡ và lý do, chưa thay đổi bàn cờ."
+        },
+        {
           "name": "btn_step",
           "type": "QPushButton",
           "vis": "+",
@@ -831,12 +903,12 @@
         "python": "Kế thừa `QScrollArea` của PySide6; tạo các widget con trong `__init__`."
       },
       "notes": [
-        "Nhãn nút trên giao diện là Step, Auto, Pause, Reset, Giải tới cuối, Kiểm tra kết quả; nút NEW GAME và độ khó nằm ở phần trên.",
+        "Nhãn nút trên giao diện là Nửa bước, Step, Auto, Pause, Reset, Giải tới cuối, Kiểm tra kết quả; nút NEW GAME và độ khó nằm ở phần trên.",
         "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; MainWindow bật/tắt bằng setVisible mỗi khi thuật toán đổi.",
         "Công tắc chk_ung_vien nằm dưới khung đó, luôn hiển thị; QSS tập trung trong gui/theme.qss, không setStyleSheet inline.",
         "nhan_trang_thai_ung_vien hiển thị “Tắt”/“Bật” theo dynamic property bat.",
         "combo_do_kho lưu trực tiếp Difficulty trong item data; dưới combo có dòng nhắc fieldHint 'Chọn độ khó rồi bấm NEW GAME để tạo đề mới.' và nút NEW GAME đặt ngay trong khu vực ĐỘ KHÓ.",
-        "Đã bỏ nút Gợi ý (2026-12-21); thêm nút btn_giai_toi_cuoi (2026-12-21)."
+        "Đã bỏ nút Gợi ý (2026-12-21); thêm nút btn_giai_toi_cuoi và btn_nua_buoc (2026-12-21)."
       ],
       "read": 32,
       "stage": 6,
@@ -1122,43 +1194,31 @@
       "stereotype": "class",
       "package": "gui",
       "status": "support",
-      "summary": "Thẻ dòng sự kiện + nhánh hiện tại đặt ngay dưới bàn cờ trong boardCard.",
-      "role": "Hiển thị một TraceView: tiêu đề DÒNG SỰ KIỆN, nhãn bước, nút ‹/› xem lịch sử, badge loại sự kiện theo dynamic property loai, câu giải thích, dòng chi tiết, tóm tắt nhánh và BranchStrip.",
+      "summary": "Thẻ dòng sự kiện trực quan + nhánh hiện tại đặt ngay dưới bàn cờ trong boardCard.",
+      "role": "Hiển thị một TraceView: tiêu đề DÒNG SỰ KIỆN, nhãn bước (kèm “xem trước”/“đang xem lại”), nút ‹/›, khối EventVisual (ô hành động + tiêu đề ngắn + khít màu/lý do), tóm tắt nhánh dạng màu và BranchStrip.",
       "graph": "Không áp dụng cho đồ thị; là thành phần giao diện minh họa thuật toán.",
       "invariants": [
-        "T1. Badge đổi màu theo nhan_loai của TraceView (guess/forced/backtrack/deadend/solution/finished/idle).",
-        "T2. Nút ‹/› bật/tắt theo vị trí lịch sử và trạng thái Auto; khi xem lại hiển thị thêm “· đang xem lại”."
+        "T1. EventVisual và BranchStrip được cập nhật từ cùng một TraceView; khi xem trước, nhãn bước đổi màu và ô hành động có viền nét đứt.",
+        "T2. Nút ‹/› bật/tắt theo vị trí lịch sử, trạng thái Auto và bước chờ (buoc_cho)."
       ],
       "attributes": [
         {
           "name": "nhan_buoc",
           "type": "QLabel",
           "vis": "+",
-          "summary": "Nhãn “Chưa bắt đầu”/“Bước N”/“Chạy nhanh”."
+          "summary": "Nhãn “Chưa bắt đầu”/“Bước N”/“Bước N · xem trước”/“Chạy nhanh”."
         },
         {
-          "name": "nhan_loai",
-          "type": "QLabel",
+          "name": "su_kien_visual",
+          "type": "EventVisual",
           "vis": "+",
-          "summary": "Badge loại sự kiện (traceBadge, property loai)."
-        },
-        {
-          "name": "nhan_cau",
-          "type": "QLabel",
-          "vis": "+",
-          "summary": "Câu giải thích tự nhiên (traceText, wordWrap)."
-        },
-        {
-          "name": "nhan_chi_tiet",
-          "type": "QLabel",
-          "vis": "+",
-          "summary": "Dòng chi tiết ứng viên/thống kê (traceDetail)."
+          "summary": "Khối vẽ trực quan hành động, khít màu và lý do ngắn."
         },
         {
           "name": "nhan_tom_tat",
           "type": "QLabel",
           "vis": "+",
-          "summary": "Tóm tắt độ sâu/số đoán/số bắt buộc hoặc trạng thái tham lam/chạy nhanh."
+          "summary": "Tóm tắt màu bằng rich text: Sâu N · x đoán · y bắt buộc."
         },
         {
           "name": "btn_truoc",
@@ -1185,7 +1245,16 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Dựng bố cục cao cố định 166 px: hàng tiêu đề/nút ‹ ›, hàng sự kiện 56 px, hàng nhánh, BranchStrip 42 px; đặt trạng thái ban đầu."
+          "summary": "Dựng bố cục cao cố định 166 px: hàng tiêu đề/nút ‹ ›, EventVisual 58 px, hàng nhánh, BranchStrip 42 px; đặt trạng thái ban đầu."
+        },
+        {
+          "name": "_doi_nhan_buoc",
+          "vis": "-",
+          "params": [
+            "xem_truoc: bool"
+          ],
+          "returns": "void",
+          "summary": "Cập nhật dynamic property xem_truoc của nhãn bước và polish lại style."
         },
         {
           "name": "dat_ban_dau",
@@ -1195,23 +1264,15 @@
           "summary": "Đưa thẻ về tao_view_ban_dau() và tắt hai nút lịch sử."
         },
         {
-          "name": "_doi_nhan_nhan",
-          "vis": "-",
-          "params": [
-            "nhan_loai: str"
-          ],
-          "returns": "void",
-          "summary": "Cập nhật dynamic property loai của badge và unpolish/polish lại style."
-        },
-        {
           "name": "cap_nhat",
           "vis": "+",
           "params": [
             "view: TraceView",
-            "dang_xem_lai: bool = False"
+            "dang_xem_lai: bool = False",
+            "xem_truoc: bool = False"
           ],
           "returns": "void",
-          "summary": "Đổ nội dung TraceView lên các nhãn, badge, tóm tắt nhánh và BranchStrip; chọn chuỗi “Chưa bắt đầu/Bước N/Chạy nhanh”."
+          "summary": "Đổ nhãn bước, EventVisual, tóm tắt màu và BranchStrip từ TraceView; chọn chuỗi “Chưa bắt đầu/Bước N/Chạy nhanh” kèm trạng thái xem trước/xem lại."
         },
         {
           "name": "dat_nut_lich_su",
@@ -1229,8 +1290,9 @@
         "python": "Kế thừa QWidget của PySide6, layout QVBoxLayout; bật WA_StyledBackground để QSS vẽ nền thẻ."
       },
       "notes": [
-        "Màu/kích thước khung và chữ do QSS tập trung (tracePanel, traceHeading, traceStep, traceNav, traceBadge[loai=...], traceText, traceDetail, branchHeading, branchSummary).",
-        "Nút ‹/› phát clicked cho MainWindow.buoc_truoc_lich_su()/buoc_sau_lich_su(); Panel không tự sửa dữ liệu bộ giải."
+        "Màu/kích thước khung và chữ do QSS tập trung (tracePanel, traceHeading, traceStep, traceNav, branchHeading, branchSummary); phần vẽ trong EventVisual/BranchStrip dùng hằng màu trong module.",
+        "Nút ‹/› phát clicked cho MainWindow.buoc_truoc_lich_su()/buoc_sau_lich_su(); Panel không tự sửa dữ liệu bộ giải.",
+        "Từ 2026-12-21 bỏ các nhãn câu dài/badge QSS cũ, thay bằng EventVisual để giảm chữ và dùng khít màu trực quan; câu đầy đủ + chi tiết nằm trong tooltip/accessibleName."
       ],
       "read": 36,
       "stage": 6,
@@ -1480,12 +1542,13 @@
       "stereotype": "value",
       "package": "gui",
       "status": "support",
-      "summary": "Dữ liệu bất biến mô tả một thẻ sự kiện/nhánh để TracePanel, BoardView và lịch sử hiển thị.",
+      "summary": "Dữ liệu bất biến mô tả một thẻ sự kiện/nhánh để TracePanel, EventVisual, BoardView và lịch sử hiển thị.",
       "role": "Là ảnh chụp trạng thái hiển thị của một bước: số bước, loại sự kiện, nhãn/badge, câu/chi tiết, danh sách FrameView, độ sâu, số đoán đang mở, cờ quay lui, thay_doi và che_do_nhanh.",
       "graph": "Mô tả một bước tìm kiếm trên đồ thị Sudoku (gán/bỏ màu/đoán/lùi/kết thúc).",
       "invariants": [
         "V1. Bất biến (frozen dataclass).",
-        "V2. so_doan_dang_mo = số FrameView có la_doan=True; do_sau = len(khung)."
+        "V2. so_doan_dang_mo = số FrameView có la_doan=True; do_sau = len(khung).",
+        "V3. ly_do là lý do ngắn hiển thị trực quan; cau/chi_tiet giữ câu đầy đủ cho tooltip và tài liệu."
       ],
       "attributes": [
         {
@@ -1559,6 +1622,24 @@
           "type": "bool",
           "vis": "+",
           "summary": "True khi tạo bởi view_ket_qua_nhanh() của nút Giải tới cuối."
+        },
+        {
+          "name": "ung_vien",
+          "type": "tuple[int, ...]",
+          "vis": "+",
+          "summary": "Các màu khả dụng trước bước (dùng cho khít màu khi ASSIGN)."
+        },
+        {
+          "name": "mau_truoc",
+          "type": "int",
+          "vis": "+",
+          "summary": "Màu vừa thất bại của cùng ô khi ĐỔI MÀU (0 nếu không có)."
+        },
+        {
+          "name": "ly_do",
+          "type": "str",
+          "vis": "+",
+          "summary": "Lý do/tóm tắt ngắn hiển thị trong EventVisual (ví dụ “còn 3 khả năng”, “ngõ cụt → lùi”, “4208 nút · 4157 lùi”)."
         }
       ],
       "methods": [],
@@ -1763,6 +1844,218 @@
       "readWhy": "Phần tử ngăn xếp hoàn tác/làm lại của MainWindow.",
       "pos": [
         3200,
+        1900
+      ]
+    },
+    {
+      "id": "EventVisual",
+      "stereotype": "class",
+      "package": "gui",
+      "status": "support",
+      "summary": "Khối vẽ trực quan cho một sự kiện/nửa bước trong TracePanel: ô hành động, badge, tiêu đề ngắn, khít màu ứng viên và lý do ngắn.",
+      "role": "Vẽ bằng QPainter: ô vuông 42×42 màu theo loại hành động (chữ số màu cần tô hoặc mũi tên gỡ, dấu ✓ khi xong, …), vòng tím nét đứt khi xem trước; badge góc phải; tiêu đề “Sắp tô/Đã tô ô (r,c) = d”, “Sắp gỡ/Đã gỡ màu d khỏi ô (r,c)”; hàng hai vẽ các khít ứng viên (màu chọn tô đậm, màu đã thử gạch đỏ, còn lại xám) kèm lý do ngắn; câu đầy đủ nằm trong tooltip.",
+      "graph": "Trực quan hóa một bước gán/bỏ màu hoặc kết thúc trên đồ thị Sudoku.",
+      "invariants": [
+        "E1. Không vẽ chữ dài quá 2 dòng; tiêu đề/lý do được elide nếu hẹp, còn tooltip chứa câu đầy đủ.",
+        "E2. Khi xem trước, tiêu đề dùng “Sắp …” và ô hành động có viền tím #4F46E5 nét đứt."
+      ],
+      "attributes": [
+        {
+          "name": "_view",
+          "type": "TraceView | None",
+          "vis": "-",
+          "summary": "TraceView cần vẽ."
+        },
+        {
+          "name": "_xem_truoc",
+          "type": "bool",
+          "vis": "-",
+          "summary": "Đang hiển thị trạng thái xem trước (nửa bước)."
+        }
+      ],
+      "methods": [
+        {
+          "name": "__init__",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Widget cao cố định 58 px, nền trong suốt."
+        },
+        {
+          "name": "cap_nhat",
+          "vis": "+",
+          "params": [
+            "view: TraceView",
+            "xem_truoc: bool = False"
+          ],
+          "returns": "void",
+          "summary": "Lưu view/cờ xem trước, đặt tooltip + accessibleName từ cau/chi_tiet rồi update()."
+        },
+        {
+          "name": "_ve_pill",
+          "vis": "-",
+          "params": [
+            "painter: QPainter",
+            "x: float",
+            "y: float",
+            "so: str",
+            "nen: str",
+            "chu: str",
+            "vien: str",
+            "rong: float = 21.0",
+            "gach: bool = False"
+          ],
+          "returns": "void",
+          "summary": "Vẽ một khít màu tròn góc, có thể gạch chéo nếu là màu đã thử thất bại."
+        },
+        {
+          "name": "_ve_hang_ly_do",
+          "vis": "-",
+          "params": [
+            "painter: QPainter",
+            "x: float",
+            "chu: str",
+            "rong_con: float"
+          ],
+          "returns": "void",
+          "summary": "Vẽ lý do ngắn sau hàng khít, tự elide theo chiều rộng còn lại."
+        },
+        {
+          "name": "paintEvent",
+          "vis": "+",
+          "params": [
+            "event: QPaintEvent"
+          ],
+          "returns": "void",
+          "summary": "Vẽ ô hành động + badge + tiêu đề ngắn + khít ứng viên/lý do theo TraceView."
+        }
+      ],
+      "impl": {
+        "cpp": "Custom widget QPainter.",
+        "python": "Kế thừa QWidget; dùng QFont/QFontMetrics/QPainter, không dùng QLabel nên không bị nhấp nháy layout khi đổi bước."
+      },
+      "notes": [
+        "Màu ô hành động: đoán #D97706, bắt buộc #059669, tham lam #2563EB, lùi #EA580C, ngõ cụt #DC2626, lời giải #16A34A, kết thúc #475569; xem trước thêm vòng nét đứt #4F46E5.",
+        "Tooltip vẫn chứa câu giải thích đầy đủ và chi tiết kỹ thuật để không mất thông tin khi cần tra cứu."
+      ],
+      "read": 43,
+      "stage": 6,
+      "readWhy": "Khối trực quan chính của thẻ dòng sự kiện, đọc TraceView.",
+      "pos": [
+        3200,
+        400
+      ]
+    },
+    {
+      "id": "XemTruocO",
+      "stereotype": "value",
+      "package": "gui",
+      "status": "support",
+      "summary": "Dữ liệu bất biến mô tả nửa bước đang xem trước để BoardView vẽ trực tiếp lên bàn cờ.",
+      "role": "Cho biết loại xem trước (assign/unassign/blocked/finish), ô đích, màu, danh sách ứng viên trước bước (cho khít màu) và các ô bị chặn khi sắp kẹt.",
+      "graph": "Đánh dấu đỉnh/ô và màu sắp được gán hoặc gỡ trên đồ thị Sudoku trước khi engine thực sự đổi bàn cờ hiển thị.",
+      "invariants": [
+        "X1. Bất biến (frozen); không làm đổi dữ liệu board/preview sau khi tạo."
+      ],
+      "attributes": [
+        {
+          "name": "loai",
+          "type": "str",
+          "vis": "+",
+          "summary": "“assign” | “unassign” | “blocked” | “finish”."
+        },
+        {
+          "name": "hang",
+          "type": "int",
+          "vis": "+",
+          "summary": "Hàng 0..8 của ô đích (hoặc -1)."
+        },
+        {
+          "name": "cot",
+          "type": "int",
+          "vis": "+",
+          "summary": "Cột 0..8 của ô đích (hoặc -1)."
+        },
+        {
+          "name": "mau",
+          "type": "int",
+          "vis": "+",
+          "summary": "Màu sẽ tô hoặc sẽ gỡ."
+        },
+        {
+          "name": "ung_vien",
+          "type": "tuple[int, ...]",
+          "vis": "+",
+          "summary": "Ứng viên trước bước của ô sắp tô."
+        },
+        {
+          "name": "o_ket",
+          "type": "tuple[tuple[int, int], ...]",
+          "vis": "+",
+          "summary": "Các ô trống hết ứng viên sẽ bị đánh dấu × khi sắp kẹt."
+        }
+      ],
+      "methods": [],
+      "impl": {
+        "cpp": "Struct nhỏ.",
+        "python": "@dataclass(frozen=True, slots=True) trong gui/board_view.py."
+      },
+      "notes": [
+        "BoardView dùng preview để vẽ nền, viền nét đứt và khít ứng viên; đây là phần trực quan chính của nửa bước."
+      ],
+      "read": 44,
+      "stage": 6,
+      "readWhy": "Dữ liệu preview mà BoardView nhận từ MainWindow trước khi Step thực sự tô/gỡ.",
+      "pos": [
+        3200,
+        1700
+      ]
+    },
+    {
+      "id": "BuocCho",
+      "stereotype": "value",
+      "package": "gui",
+      "status": "support",
+      "summary": "Bước đã chạy trên bộ giải nhưng chưa áp dụng vào bàn cờ/lịch sử (đang xem trước).",
+      "role": "MainWindow.buoc_cho giữ danh sách HistoryEntry sẽ được thêm khi chốt, TraceView để hiển thị xem trước và cờ ket_thuc; nhờ vậy Nửa bước/Step lần đầu không cần sửa engine hay tua lại generator.",
+      "graph": "Một bước tìm kiếm/ tô màu đang chờ xác nhận trên đồ thị Sudoku.",
+      "invariants": [
+        "B1. Tối đa một BuocCho tồn tại tại một thời điểm.",
+        "B2. Chưa chốt thì board.board, lich_su, StatsPanel phản ánh trạng thái trước bước; chỉ board.preview/TracePanel đổi."
+      ],
+      "attributes": [
+        {
+          "name": "mucs",
+          "type": "list[HistoryEntry]",
+          "vis": "+",
+          "summary": "Các mốc lịch sử sẽ thêm khi chốt (1 sự kiện, hoặc 2 khi quay lui gom SOLUTION_FOUND + FINISHED)."
+        },
+        {
+          "name": "view",
+          "type": "TraceView",
+          "vis": "+",
+          "summary": "View của sự kiện đầu để vẽ xem trước."
+        },
+        {
+          "name": "ket_thuc",
+          "type": "bool",
+          "vis": "+",
+          "summary": "Bộ giải đã kết thúc sau bước chờ này chưa (để hiện hộp thoại khi chốt)."
+        }
+      ],
+      "methods": [],
+      "impl": {
+        "cpp": "Struct tạm.",
+        "python": "@dataclass(slots=True) trong gui/main.py."
+      },
+      "notes": [
+        "Vì Solver.step() vừa tính vừa đổi trạng thái nội bộ, MainWindow gọi trước một bước và giữ BuocCho; Step/Auto sau đó chỉ việc chốt vào giao diện. Reset/New Game/Nhập đề/Giải tới cuối sẽ hủy BuocCho."
+      ],
+      "read": 45,
+      "stage": 6,
+      "readWhy": "Vùng nhớ tạm giữa lần xem trước và lần chốt của Step/Auto.",
+      "pos": [
+        3500,
         1900
       ]
     }

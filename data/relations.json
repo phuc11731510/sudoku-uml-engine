@@ -558,7 +558,7 @@
       "label": "hiển thị view",
       "fromMult": "1",
       "toMult": "1",
-      "explain": "TracePanel đổ dữ liệu TraceView lên badge, câu giải thích, dòng chi tiết, tóm tắt và BranchStrip."
+      "explain": "TracePanel đổ dữ liệu TraceView lên EventVisual, nhãn bước, tóm tắt nhánh và BranchStrip."
     },
     {
       "id": "r70",
@@ -639,6 +639,56 @@
       "fromMult": "1",
       "toMult": "1",
       "explain": "HistoryEntry.stats là bản sao độc lập của SearchStats tại mốc đó."
+    },
+    {
+      "id": "r78",
+      "from": "MainWindow",
+      "to": "BuocCho",
+      "kind": "aggregation",
+      "label": "bước chờ xem trước",
+      "fromMult": "1",
+      "toMult": "0..1",
+      "explain": "MainWindow.buoc_cho giữ bước đã chạy trên bộ giải nhưng chưa chốt vào bàn cờ/lịch sử cho tới khi Step/Auto."
+    },
+    {
+      "id": "r79",
+      "from": "MainWindow",
+      "to": "XemTruocO",
+      "kind": "dependency",
+      "label": "tạo dữ liệu xem trước",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "MainWindow._tao_xem_truoc() tạo XemTruocO từ TraceView và gán vào board.preview để vẽ nửa bước trên bàn cờ."
+    },
+    {
+      "id": "r80",
+      "from": "BoardView",
+      "to": "XemTruocO",
+      "kind": "dependency",
+      "label": "vẽ nửa bước",
+      "fromMult": "1",
+      "toMult": "0..1",
+      "explain": "BoardView đọc board.preview (XemTruocO) trong paintEvent để tô nền/viền nét đứt/khít ứng viên/dấu × cho ô sắp tác động."
+    },
+    {
+      "id": "r81",
+      "from": "TracePanel",
+      "to": "EventVisual",
+      "kind": "composition",
+      "label": "chứa khối sự kiện",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "TracePanel tạo EventVisual và gọi cap_nhat(view, xem_truoc) mỗi lần hiển thị TraceView."
+    },
+    {
+      "id": "r82",
+      "from": "EventVisual",
+      "to": "TraceView",
+      "kind": "dependency",
+      "label": "vẽ sự kiện",
+      "fromMult": "1",
+      "toMult": "1",
+      "explain": "EventVisual đọc TraceView (thay_doi, nhan, nhan_loai, ung_vien, mau_truoc, ly_do, khung) để vẽ ô hành động, khít màu và lý do ngắn."
     }
   ]
 }
