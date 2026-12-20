@@ -185,7 +185,7 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Đảo trạng thái ẩn/hiện của bảng thống kê."
+          "summary": "Mở hoặc đóng cửa sổ nhỏ Thống kê thuật toán (QDialog không chặn); lần đầu căn giữa cửa sổ chính."
         },
         {
           "name": "cap_nhat_tuy_chon_pha_hoa",
@@ -276,8 +276,9 @@
         "Khi bắt đầu giải, MainWindow khóa ô chọn thuật toán, kiểu phá hòa và khóa nhập/xóa bàn cờ; Reset hoặc nạp đề mới mở khóa lại.",
         "MainWindow nối tín hiệu `chk_ung_vien.toggled` với `cap_nhat_hien_ung_vien`; công tắc mặc định tắt và giữ trạng thái khi đổi đề/đặt lại.",
         "MainWindow nạp `nap_theme()` từ `gui/theme.py` (đọc `gui/theme.qss`, thay đường dẫn SVG trong `gui/assets/`) rồi áp dụng bằng `setStyleSheet`.",
-        "Bố cục ba cột trong thẻ nền trắng bo góc: bàn cờ bên trái; cột giữa Quá trình giải + Bảng chọn số; cột phải Thống kê (ẩn mặc định) + Điều khiển; thanh tiêu đề có nút ☰ ẩn/hiện thống kê.",
-        "BoardView không còn thuộc tính `bang_mau`; màu bàn cờ theo trạng thái ô được định nghĩa bằng hằng số ở đầu `board_view.py`."
+        "Bố cục ba cột trong thẻ nền trắng bo góc: bàn cờ bên trái; cột giữa Quá trình giải + Bảng chọn số; cột phải Điều khiển. Bảng thống kê mở trong cửa sổ nhỏ riêng (QDialog không chặn), không chiếm chỗ bố cục.",
+        "BoardView không còn thuộc tính `bang_mau`; màu bàn cờ theo trạng thái ô được định nghĩa bằng hằng số ở đầu `board_view.py`.",
+        "MainWindow tạo stats_window = QDialog chứa StatsPanel, căn giữa lần đầu và ẩn/hiện bằng nút ☰; stats_panel không nằm trong layout cột phải."
       ],
       "read": 30,
       "stage": 6,
@@ -373,7 +374,7 @@
             "event: QPaintEvent"
           ],
           "returns": "void",
-          "summary": "Vẽ nền, lưới 9×9, màu theo trạng thái ô, chữ số, các ô cùng số tô vàng, viền ô đang chọn; vẽ số ứng viên nhỏ trong ô trống khi hien_ung_vien đúng."
+          "summary": "Vẽ nền, lưới 9×9, màu theo trạng thái ô, chữ số, các ô cùng số tô vàng, ô trống có ứng viên trùng số tô nền nhẹ, viền ô đang chọn; vẽ số ứng viên nhỏ (ứng viên trùng số có nền nổi) khi hien_ung_vien đúng."
         },
         {
           "name": "mousePressEvent",
@@ -382,7 +383,7 @@
             "event: QMouseEvent"
           ],
           "returns": "void",
-          "summary": "Đổi tọa độ click thành (hàng, cột) và cập nhật selected_cell."
+          "summary": "Đổi tọa độ click thành (hàng, cột); bấm lại đúng ô đang chọn thì bỏ chọn (tắt tô sáng); bấm ngoài bàn cờ cũng bỏ chọn."
         },
         {
           "name": "keyPressEvent",
@@ -391,7 +392,7 @@
             "event: QKeyEvent"
           ],
           "returns": "void",
-          "summary": "Nhận phím 1–9 để nhập số, Backspace/Delete để xóa số ở ô được phép sửa; bỏ qua khi khoa_nhap đúng."
+          "summary": "Phím Esc bỏ chọn ô; nhận phím 1–9 để nhập số, Backspace/Delete để xóa số ở ô được phép sửa; bỏ qua khi khoa_nhap đúng."
         },
         {
           "name": "set_puzzle",
@@ -425,7 +426,9 @@
         "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý; khóa nhập khi bộ giải đang chạy.",
         "Bỏ nền pastel theo từng chữ số: nền trắng/trung tính, chỉ dùng màu theo trạng thái (chọn ô, cùng số, bộ giải, gợi ý, trùng số).",
         "Ô đang chọn nền `#2563EB` chữ trắng, viền `#1E3A8A`; các ô cùng số nền vàng `#FFD43B` chữ đậm tối; ô bộ giải nền `#ECFDF5` chữ `#047857`; ô gợi ý nền `#FFF7ED` chữ `#C2410C`; ô trùng số nền `#DC2626` chữ trắng; số người dùng nhập chữ xanh `#1D4ED8`.",
-        "Số ứng viên chỉ vẽ khi hien_ung_vien đúng; màu xám `#64748B` (hoặc xanh nhạt `#DBEAFE` trong ô đang chọn)."
+        "Số ứng viên chỉ vẽ khi hien_ung_vien đúng; màu xám `#64748B` (hoặc xanh nhạt `#DBEAFE` trong ô đang chọn).",
+        "Bấm lại đúng ô đang chọn (hoặc nhấn Esc / bấm ngoài bàn cờ) sẽ bỏ chọn và tắt mọi tô sáng.",
+        "Khi ô đang chọn có số d: ô khác chứa d tô vàng `#FFD43B`; ô trống có d là ứng viên tô nền nhẹ `#FFF9E8`; nếu công tắc ứng viên bật, chữ d trong ứng viên có nền `#FFE8A3` chữ `#92400E` đậm."
       ],
       "read": 31,
       "stage": 6,
