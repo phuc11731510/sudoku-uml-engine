@@ -528,7 +528,7 @@
       "label": "theo dõi sự kiện",
       "fromMult": "1",
       "toMult": "1",
-      "explain": "MainWindow tạo SolverTrace khi bắt đầu giải hoặc Giải tới cuối, gọi `ghi_nhan()` cho mỗi StepEvent và `view_ket_qua_nhanh()` cho solve()."
+      "explain": "MainWindow tạo SolverTrace khi bắt đầu giải hoặc Finish, gọi `ghi_nhan()` cho mỗi StepEvent và `view_ket_qua_nhanh()` cho solve()."
     },
     {
       "id": "r67",
@@ -618,7 +618,7 @@
       "label": "chạy nhanh",
       "fromMult": "1",
       "toMult": "1",
-      "explain": "view_ket_qua_nhanh() đọc SolveResult (status, stats, elapsedNanos) để tạo thẻ kết quả cho nút Giải tới cuối."
+      "explain": "view_ket_qua_nhanh() đọc SolveResult (status, stats, elapsedNanos) để tạo thẻ kết quả cho nút Finish."
     },
     {
       "id": "r76",

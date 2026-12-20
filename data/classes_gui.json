@@ -10,13 +10,13 @@
       "graph": "Không áp dụng cho đồ thị; là lớp ngoài cùng của chương trình.",
       "invariants": [
         "K1. Ô cho sẵn của đề không bị nhập đè.",
-        "K2. Bộ giải chỉ được tạo khi bắt đầu giải hoặc Giải tới cuối và bị xóa khi đặt lại.",
+        "K2. Bộ giải chỉ được tạo khi bắt đầu giải hoặc Finish và bị xóa khi đặt lại.",
         "K3. Timer tự chạy dừng khi bộ giải kết thúc hoặc không còn bộ giải.",
         "K4. Khi thuật toán là DSATUR, bộ giải nhận đúng kiểu phá hòa đang chọn.",
         "K5. Khi bộ giải tồn tại (đang chạy, đã xong hoặc đang xem lại lịch sử) hoặc Auto đang chạy, khóa thuật toán/kiểu phá hòa và khóa nhập bàn cờ cho tới khi Reset.",
         "K6. Lịch sử bước giữ tối đa 1000 mốc; mỗi mốc là ảnh chụp 81 số + bản sao thống kê + TraceView.",
         "K7. Hoàn tác/làm lại chỉ áp dụng thao tác nhập của người dùng khi bàn cờ không khóa; khi focus ở ô nhập đề thì Ctrl+Z/Ctrl+Y thuộc về QLineEdit.",
-        "K8. `buoc_cho` (nửa bước) tối đa một bước: không làm đổi `board`/`lich_su` cho tới khi Nửa bước (lần 2), Step hoặc Auto chốt; khi đang có bước chờ thì nút Nửa bước vẫn bật để chốt, còn ‹/› lịch sử bị tắt."
+        "K8. `buoc_cho` (nửa bước) tối đa một bước: không làm đổi `board`/`lich_su` cho tới khi Half-step (lần 2), Step hoặc Auto chốt; khi đang có bước chờ thì nút Half-step vẫn bật để chốt, còn ‹/› lịch sử bị tắt."
       ],
       "attributes": [
         {
@@ -65,7 +65,7 @@
           "name": "buoc_cho",
           "type": "BuocCho | None",
           "vis": "+",
-          "summary": "Bước đã chạy trên bộ giải nhưng chưa áp dụng (đang xem trước bằng Nửa bước/Step lần đầu)."
+          "summary": "Bước đã chạy trên bộ giải nhưng chưa áp dụng (đang xem trước bằng Half-step/Step lần đầu)."
         },
         {
           "name": "lich_su",
@@ -257,7 +257,7 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Cập nhật 7 nút: Nửa bước bật khi chưa xong/không Auto/không xem lại kể cả khi đang có buoc_cho (lần 2 để chốt, property cho_chot); Step/Auto/Giải tới cuối tắt khi đã xong ở mốc hiện tại; khóa thuật toán/bàn cờ khi có bộ giải hoặc Auto; bật/tắt nút lịch sử khi không Auto và không có buoc_cho.",
+          "summary": "Cập nhật 7 nút tiếng Anh (Half-step/Step/Auto/Pause/Reset/Finish/Check result): Half-step bật khi không Auto và solver chưa kết thúc thật sự (kể cả đang xem lại lịch sử hoặc có buoc_cho để chốt; property cho_chot=true), tắt khi solver đã kết thúc không còn bước chờ; Step/Auto/Finish tắt khi đã xong ở mốc hiện tại; khóa thuật toán/bàn cờ khi có bộ giải hoặc Auto; bật/tắt nút lịch sử khi không Auto và không có buoc_cho.",
           "pre": [
             "Không có."
           ],
@@ -533,7 +533,7 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Nửa bước: lần 1 (chưa có buoc_cho) bảo đảm solver rồi tạo xem trước và hiển thị; lần 2 (đang có buoc_cho) chốt bước đang xem trước như Step. Nút vẫn bật khi có bước chờ (property cho_chot=true); bị tắt khi Auto, đang xem lại lịch sử hoặc đã xong."
+          "summary": "Half-step: nếu đang có buoc_cho thì chốt bước chờ; nếu đang xem lại lịch sử (và solver chưa kết thúc) thì về mốc mới nhất; sau đó bảo đảm solver rồi tạo xem trước và hiển thị. Nút bật khi solver chưa kết thúc thật sự (kể cả đang xem lại lịch sử), tắt khi Auto hoặc đã kết thúc; đang có bước chờ thì bấm lần 2 để chốt."
         },
         {
           "name": "_buoc_day_du",
@@ -563,8 +563,9 @@
         "Cửa sổ dùng `gui/assets/app_icon.svg` (bảng Sudoku 9×9 nền trắng, 4 ô màu vàng/ngọc/lam/hồng), sinh thêm `app_icon.ico` đa kích thước 16–256 px; `nap_icon()` chọn `.ico` và gắn cho QApplication, MainWindow, stats_window, ThongBaoDialog, header 44×44.",
         "NEW GAME sinh đề theo đúng mức độ trong combo_do_kho (Difficulty gắn trực tiếp vào item data); đã bỏ nút 'Độ khó' trùng chức năng. Nhập đề Sudoku với ô nhập trống bật chế độ nhập đề bằng tay trên bàn cờ.",
         "Đã bỏ nút Gợi ý và phương thức goi_y_sudoku (2026-12-21) để tinh gọn giao diện theo hướng minh họa thuật toán.",
-        "Từ 2026-12-21 có thêm: TracePanel trực quan dưới bàn cờ (EventVisual + BranchStrip), Nửa bước xem trước rồi Step mới tô/gỡ (BuocCho), lịch sử xem lại tối đa 1000 mốc, Giải tới cuối bằng solve(), hoàn tác/làm lại, xác nhận trước Reset/NEW GAME/Nhập đề, phím tắt Ctrl+Z/Ctrl+Y/Ctrl+R và Space/A/P/Esc/1–9/mũi tên, viền focus + thứ tự Tab, outline:none để bỏ khung chấm mặc định của Windows.",
-        "Từ 2026-12-21 (sửa tiếp): Nửa bước bấm hai lần để xem trước rồi chốt (không bị disable khi có buoc_cho, tránh Qt chuyển focus sang Step); viền focus chỉ hiện khi focus đến từ bàn phím (Tab/Backtab/Shortcut) nhờ FocusBangPhimFilter + dynamic property focus_bang_phim, rê/click chuột không hiện viền focus."
+        "Từ 2026-12-21 có thêm: TracePanel trực quan dưới bàn cờ (EventVisual + BranchStrip), Half-step xem trước rồi Step mới tô/gỡ (BuocCho), lịch sử xem lại tối đa 1000 mốc, Finish bằng solve(), hoàn tác/làm lại, xác nhận trước Reset/NEW GAME/Nhập đề, phím tắt Ctrl+Z/Ctrl+Y/Ctrl+R và Space/A/P/Esc/1–9/mũi tên, viền focus + thứ tự Tab, outline:none để bỏ khung chấm mặc định của Windows.",
+        "Từ 2026-12-21 (sửa tiếp): Half-step bấm hai lần để xem trước rồi chốt (không bị disable khi có buoc_cho, tránh Qt chuyển focus sang Step); viền focus chỉ hiện khi focus đến từ bàn phím (Tab/Backtab/Shortcut) nhờ FocusBangPhimFilter + dynamic property focus_bang_phim, rê/click chuột không hiện viền focus.",
+        "Từ 2026-12-21 (tiếp): nhãn nút quá trình giải đổi sang tiếng Anh đồng bộ (Half-step/Step/Auto/Pause/Reset/Finish/Check result); Half-step hoạt động cả khi đang xem lại lịch sử nếu bộ giải chưa kết thúc: bấm sẽ về mốc mới nhất rồi xem trước bước kế tiếp."
       ],
       "read": 30,
       "stage": 6,
@@ -791,7 +792,7 @@
       "stereotype": "class",
       "package": "gui",
       "status": "support",
-      "summary": "Vùng điều khiển dạng cuộn: nhập đề, nạp đề mẫu, chọn độ khó, chọn thuật toán, chọn kiểu phá hòa cho DSATUR, công tắc hiện số ứng viên và các nút Nửa bước/Step/Auto/Pause/Reset/Giải tới cuối/Kiểm tra kết quả.",
+      "summary": "Vùng điều khiển dạng cuộn: nhập đề, nạp đề mẫu, chọn độ khó, chọn thuật toán, chọn kiểu phá hòa cho DSATUR, công tắc hiện số ứng viên và các nút Half-step/Step/Auto/Pause/Reset/Finish/Check result.",
       "role": "Gom các widget nhập liệu, nút bấm, công tắc ứng viên dạng switch và nối tín hiệu với MainWindow; toàn bộ màu sắc/bo góc do theme QSS bên ngoài quy định.",
       "graph": "Không áp dụng cho đồ thị; là thanh điều khiển của giao diện.",
       "invariants": [
@@ -853,7 +854,7 @@
           "name": "btn_nua_buoc",
           "type": "QPushButton",
           "vis": "+",
-          "summary": "Nút “Nửa bước”: xem trước ô sắp chọn/tô hoặc gỡ và lý do, chưa thay đổi bàn cờ."
+          "summary": "Nút “Half-step”: xem trước ô sắp chọn/tô hoặc gỡ và lý do, chưa thay đổi bàn cờ."
         },
         {
           "name": "btn_step",
@@ -883,7 +884,7 @@
           "name": "btn_giai_toi_cuoi",
           "type": "QPushButton",
           "vis": "+",
-          "summary": "Nút 'Giải tới cuối' chạy nhanh solve() từ đề gốc và mở bảng thống kê."
+          "summary": "Nút 'Finish' chạy nhanh solve() từ đề gốc và mở bảng thống kê."
         },
         {
           "name": "btn_kiem_tra",
@@ -904,7 +905,7 @@
         "python": "Kế thừa `QScrollArea` của PySide6; tạo các widget con trong `__init__`."
       },
       "notes": [
-        "Nhãn nút trên giao diện là Nửa bước, Step, Auto, Pause, Reset, Giải tới cuối, Kiểm tra kết quả; nút NEW GAME và độ khó nằm ở phần trên.",
+        "Nhãn nút trên giao diện là Half-step, Step, Auto, Pause, Reset, Finish, Check result; nút NEW GAME và độ khó nằm ở phần trên.",
         "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; MainWindow bật/tắt bằng setVisible mỗi khi thuật toán đổi.",
         "Công tắc chk_ung_vien nằm dưới khung đó, luôn hiển thị; QSS tập trung trong gui/theme.qss, không setStyleSheet inline.",
         "nhan_trang_thai_ung_vien hiển thị “Tắt”/“Bật” theo dynamic property bat.",
@@ -1622,7 +1623,7 @@
           "name": "che_do_nhanh",
           "type": "bool",
           "vis": "+",
-          "summary": "True khi tạo bởi view_ket_qua_nhanh() của nút Giải tới cuối."
+          "summary": "True khi tạo bởi view_ket_qua_nhanh() của nút Finish."
         },
         {
           "name": "ung_vien",
@@ -2018,7 +2019,7 @@
       "package": "gui",
       "status": "support",
       "summary": "Bước đã chạy trên bộ giải nhưng chưa áp dụng vào bàn cờ/lịch sử (đang xem trước).",
-      "role": "MainWindow.buoc_cho giữ danh sách HistoryEntry sẽ được thêm khi chốt, TraceView để hiển thị xem trước và cờ ket_thuc; nhờ vậy Nửa bước/Step lần đầu không cần sửa engine hay tua lại generator.",
+      "role": "MainWindow.buoc_cho giữ danh sách HistoryEntry sẽ được thêm khi chốt, TraceView để hiển thị xem trước và cờ ket_thuc; nhờ vậy Half-step/Step lần đầu không cần sửa engine hay tua lại generator.",
       "graph": "Một bước tìm kiếm/ tô màu đang chờ xác nhận trên đồ thị Sudoku.",
       "invariants": [
         "B1. Tối đa một BuocCho tồn tại tại một thời điểm.",
@@ -2050,7 +2051,7 @@
         "python": "@dataclass(slots=True) trong gui/main.py."
       },
       "notes": [
-        "Vì Solver.step() vừa tính vừa đổi trạng thái nội bộ, MainWindow gọi trước một bước và giữ BuocCho; Step/Auto sau đó chỉ việc chốt vào giao diện. Reset/New Game/Nhập đề/Giải tới cuối sẽ hủy BuocCho."
+        "Vì Solver.step() vừa tính vừa đổi trạng thái nội bộ, MainWindow gọi trước một bước và giữ BuocCho; Step/Auto sau đó chỉ việc chốt vào giao diện. Reset/New Game/Nhập đề/Finish sẽ hủy BuocCho."
       ],
       "read": 45,
       "stage": 6,

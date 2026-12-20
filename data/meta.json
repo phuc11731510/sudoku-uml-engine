@@ -39,7 +39,7 @@
       "id": "gui",
       "name": "Giao diện đồ họa",
       "color": "#ec4899",
-      "description": "Cửa sổ PySide6: bàn cờ, thẻ sự kiện trực quan + dải nhánh, bảng điều khiển (có Nửa bước/Step hai pha), bảng nhập số, bảng thống kê."
+      "description": "Cửa sổ PySide6: bàn cờ, thẻ sự kiện trực quan + dải nhánh, bảng điều khiển (có Half-step/Step hai pha), bảng nhập số, bảng thống kê."
     }
   ],
   "readingStages": [
