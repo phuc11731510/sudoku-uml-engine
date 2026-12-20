@@ -12,7 +12,8 @@
         "K1. Ô cho sẵn của đề không bị nhập đè.",
         "K2. Bộ giải chỉ được tạo khi bắt đầu giải và bị xóa khi đặt lại.",
         "K3. Timer tự chạy dừng khi bộ giải kết thúc.",
-        "K4. Khi thuật toán là DSATUR, bộ giải nhận đúng kiểu phá hòa đang chọn trong khung chọn."
+        "K4. Khi thuật toán là DSATUR, bộ giải nhận đúng kiểu phá hòa đang chọn trong khung chọn.",
+        "K5. Khi bộ giải hoặc Auto đang chạy, không đổi được thuật toán/kiểu phá hòa và không sửa được bàn cờ."
       ],
       "attributes": [
         {
@@ -82,49 +83,49 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Đọc ngân hàng đề (nếu chưa có) và nạp ngẫu nhiên một đề vào ô nhập và bàn cờ."
+          "summary": "Đọc ngân hàng đề (nếu chưa có), nạp danh sách đề khi cần, chọn ngẫu nhiên một đề, đưa lên bàn cờ và xóa trạng thái giải cũ."
         },
         {
           "name": "nhap_de_sudoku",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Lấy chuỗi trong ô nhập, kiểm tra 81 ký tự rồi đưa lên bàn cờ."
+          "summary": "Lấy chuỗi trong ô nhập, kiểm tra 81 ký tự, đưa lên bàn cờ và xóa trạng thái giải cũ; sai định dạng thì báo lỗi."
         },
         {
           "name": "buoc_tiep_theo",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Tạo bộ giải ở lần đầu rồi thực hiện một bước step(); cập nhật bàn cờ, thống kê và khóa nút Step khi xong."
+          "summary": "Tạo bộ giải ở lần đầu rồi thực hiện một bước step(); cập nhật bàn cờ, thống kê; khi xong hiển thị đúng trạng thái kết quả và khóa nút."
         },
         {
           "name": "bat_tu_dong",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Bật timer 300 ms để tự gọi bước tiếp theo; đổi trạng thái nút Auto/Pause."
+          "summary": "Bật timer 300 ms để tự gọi bước tiếp theo; không chạy khi bộ giải đã kết thúc."
         },
         {
           "name": "tam_dung",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Dừng timer nhưng giữ nguyên trạng thái giải hiện tại."
+          "summary": "Dừng timer và cập nhật lại trạng thái các nút."
         },
         {
           "name": "chay_tu_dong",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Một nhịp của timer: gọi buoc_tiep_theo() rồi tự dừng khi bộ giải kết thúc."
+          "summary": "Một nhịp của timer: gọi buoc_tiep_theo(); dừng timer nếu bộ giải kết thúc hoặc không còn bộ giải."
         },
         {
           "name": "reset_tat_ca",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Dừng timer, xóa bộ giải, đưa bàn cờ về đề ban đầu và xóa thống kê."
+          "summary": "Xóa trạng thái giải (timer, bộ giải, thống kê, khóa nút) rồi đưa bàn cờ về đề ban đầu."
         },
         {
           "name": "nhap_so_tu_ban_phim",
@@ -133,14 +134,14 @@
             "so: int"
           ],
           "returns": "void",
-          "summary": "Điền số vào ô đang chọn nếu ô đó là ô người dùng được phép sửa."
+          "summary": "Điền số vào ô đang chọn nếu ô được phép sửa và bàn cờ không bị khóa khi đang giải."
         },
         {
           "name": "xoa_so_dang_chon",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Xóa số người dùng đã nhập ở ô đang chọn."
+          "summary": "Xóa số người dùng đã nhập ở ô đang chọn nếu bàn cờ không bị khóa khi đang giải."
         },
         {
           "name": "kiem_tra_ket_qua",
@@ -154,14 +155,14 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Giải bàn cờ hiện tại bằng quay lui DSATUR rồi điền ô trống đầu tiên và đánh dấu ô gợi ý."
+          "summary": "Xóa trạng thái giải cũ, kiểm tra trùng và còn ô trống, giải bàn cờ hiện tại bằng quay lui DSATUR rồi điền ô trống đầu tiên và đánh dấu ô gợi ý."
         },
         {
           "name": "tao_de_theo_do_kho",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Dùng PuzzleGenerator sinh đề theo mức độ đang chọn, đưa lên bàn cờ và đặt lại trạng thái giải."
+          "summary": "Sinh đề theo mức độ đang chọn, đưa lên bàn cờ và xóa trạng thái giải cũ."
         },
         {
           "name": "an_hien_thong_ke",
@@ -186,6 +187,65 @@
           ],
           "complexity": "O(1)",
           "perf": "Chỉ chạy khi đổi ô chọn thuật toán."
+        },
+        {
+          "name": "_mo_ta_ket_qua",
+          "static": true,
+          "vis": "+",
+          "params": [
+            "status: SolveStatus"
+          ],
+          "returns": "tuple[str, str]",
+          "summary": "Trả về nhãn ngắn và câu mô tả cho từng trạng thái kết thúc của bộ giải.",
+          "pre": [
+            "Không có."
+          ],
+          "post": [
+            "Nhãn và câu mô tả hiển thị trên bảng thống kê / hộp thoại."
+          ],
+          "complexity": "O(1)"
+        },
+        {
+          "name": "_cap_nhat_nut_dieu_khien",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Cập nhật trạng thái nút Step/Auto/Pause, khóa ô chọn thuật toán/kiểu phá hòa và khóa nhập bàn cờ theo trạng thái giải.",
+          "pre": [
+            "Không có."
+          ],
+          "post": [
+            "Các nút, ô chọn và board.khoa_nhap phản ánh đúng trạng thái hiện tại."
+          ],
+          "complexity": "O(1)"
+        },
+        {
+          "name": "_xoa_trang_thai_giai",
+          "vis": "+",
+          "params": [],
+          "returns": "void",
+          "summary": "Dừng timer, xóa bộ giải, xóa bảng thống kê và cập nhật lại các nút/ô chọn.",
+          "pre": [
+            "Không có."
+          ],
+          "post": [
+            "solver = None, timer dừng, giao diện mở khóa cho đề mới."
+          ],
+          "complexity": "O(1)"
+        },
+        {
+          "name": "_chuoi_de_hien_tai",
+          "vis": "+",
+          "params": [],
+          "returns": "str",
+          "summary": "Ghép 81 ô của bàn cờ thành chuỗi đề 81 ký tự (dấu chấm cho ô trống).",
+          "pre": [
+            "Không có."
+          ],
+          "post": [
+            "Chuỗi dài đúng 81 ký tự trong bảng chữ '.0-9'."
+          ],
+          "complexity": "O(81)"
         }
       ],
       "impl": {
@@ -195,7 +255,9 @@
       "notes": [
         "Gọi engine qua `SolverFactory`, `PuzzleBank`, `PuzzleGenerator` của gói support; đọc thêm `Puzzle`, `SolveLimits`, `SolveStatus` của model và results.",
         "Chưa có bảng lần đoán hay dòng lý do từng bước như bản thiết kế cũ; bảng thống kê cập nhật sau mỗi bước.",
-        "Khi tạo bộ giải, `MainWindow` đọc `combo_pha_hoa.currentData()` và truyền vào `SolverFactory.create(loai, pha_hoa)`; với thuật toán không phải DSATUR, `SolverFactory` bỏ qua tham số này."
+        "Khi tạo bộ giải, `MainWindow` đọc `combo_pha_hoa.currentData()` và truyền vào `SolverFactory.create(loai, pha_hoa)`; với thuật toán không phải DSATUR, `SolverFactory` bỏ qua tham số này.",
+        "Trạng thái kết thúc hiển thị theo SolveStatus: Đã giải xong / Vô nghiệm / Bị kẹt / Chạm giới hạn / Đề không hợp lệ.",
+        "Khi bắt đầu giải, MainWindow khóa ô chọn thuật toán, kiểu phá hòa và khóa nhập/xóa bàn cờ; Reset hoặc nạp đề mới mở khóa lại."
       ],
       "read": 30,
       "stage": 6,
@@ -215,7 +277,8 @@
       "graph": "Không vẽ đồ thị 81 đỉnh; chỉ thể hiện bàn cờ 9×9.",
       "invariants": [
         "V1. Ô cho sẵn không đổi giá trị khi người dùng thao tác.",
-        "V2. Ô do bộ giải điền hoặc được gợi ý không bị người dùng sửa."
+        "V2. Ô do bộ giải điền hoặc được gợi ý không bị người dùng sửa.",
+        "V3. Khi khoa_nhap đúng, mọi thao tác nhập/xóa từ bàn phím bị bỏ qua."
       ],
       "attributes": [
         {
@@ -259,6 +322,12 @@
           "type": "dict[int, str]",
           "vis": "+",
           "summary": "Màu nền cho từng chữ số 1–9."
+        },
+        {
+          "name": "khoa_nhap",
+          "type": "bool",
+          "vis": "+",
+          "summary": "Khóa nhập/xóa số và phím khi bộ giải đang chạy (MainWindow bật/tắt)."
         }
       ],
       "methods": [
@@ -287,7 +356,7 @@
             "event: QKeyEvent"
           ],
           "returns": "void",
-          "summary": "Nhận phím 1–9 để nhập số, Backspace/Delete để xóa số ở ô được phép sửa."
+          "summary": "Nhận phím 1–9 để nhập số, Backspace/Delete để xóa số ở ô được phép sửa; bỏ qua khi khoa_nhap đúng."
         },
         {
           "name": "set_puzzle",
@@ -318,7 +387,8 @@
         "python": "Kế thừa `QWidget` của PySide6; vẽ trong `paintEvent`, xử lý sự kiện chuột và phím."
       },
       "notes": [
-        "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý."
+        "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý.",
+        "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý; khóa nhập khi bộ giải đang chạy."
       ],
       "read": 31,
       "stage": 6,
