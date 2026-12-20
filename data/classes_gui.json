@@ -65,16 +65,16 @@
           "summary": "Bộ sinh đề theo bốn mức độ khó."
         },
         {
-          "name": "cac_de_mau",
-          "type": "list[Puzzle]",
-          "vis": "-",
-          "summary": "Các đề dùng cho nút New Game."
+          "name": "nhap_de_tay",
+          "type": "bool",
+          "vis": "+",
+          "summary": "Đang ở chế độ nhập đề bằng tay từ bàn cờ trống; bật khi bấm Nhập đề với ô chuỗi trống, tắt khi bắt đầu giải/Gợi ý/nạp đề mới."
         },
         {
-          "name": "thong_ke_dang_mo",
-          "type": "bool",
-          "vis": "-",
-          "summary": "Trạng thái ẩn/hiện của bảng thống kê."
+          "name": "stats_window",
+          "type": "QDialog",
+          "vis": "+",
+          "summary": "Cửa sổ nhỏ không chặn chứa StatsPanel; mở/đóng bằng nút ☰."
         }
       ],
       "methods": [
@@ -99,28 +99,28 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Đọc ngân hàng đề (nếu chưa có), nạp danh sách đề khi cần, chọn ngẫu nhiên một đề, đưa lên bàn cờ và xóa trạng thái giải cũ."
+          "summary": "Đọc ngân hàng đề, tạo PuzzleGenerator, lấy Difficulty từ combo_do_kho.currentData() (Dễ/Trung bình/Khó/Chuyên gia), sinh đề mới theo đúng độ khó, đưa lên bàn cờ, tắt nhập đề tay và thông báo trên statusBar."
         },
         {
           "name": "nhap_de_sudoku",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Lấy chuỗi trong ô nhập, kiểm tra 81 ký tự, đưa lên bàn cờ và xóa trạng thái giải cũ; sai định dạng thì báo lỗi."
+          "summary": "Nếu ô nhập trống: tạo bàn cờ 81 ô trống, xóa trạng thái giải và bật chế độ nhập đề bằng tay (nhap_de_tay = BoardView.che_do_nhap_de = True). Nếu có chuỗi: kiểm tra rồi nạp đề như cũ và tắt chế độ nhập tay."
         },
         {
           "name": "buoc_tiep_theo",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Tạo bộ giải ở lần đầu rồi thực hiện một bước step(); cập nhật bàn cờ, thống kê; khi xong hiển thị đúng trạng thái kết quả và khóa nút."
+          "summary": "Tạo bộ giải ở lần đầu rồi thực hiện một bước step(); nếu đang nhập đề tay thì tắt chế độ này trước khi giải; cập nhật bàn cờ, thống kê; khi xong hiển thị trạng thái kết quả và khóa nút."
         },
         {
           "name": "bat_tu_dong",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Bật timer 300 ms để tự gọi bước tiếp theo; không chạy khi bộ giải đã kết thúc."
+          "summary": "Bật timer 300 ms để tự gọi bước tiếp theo; nếu đang nhập đề tay thì tắt chế độ này trước khi chạy; không chạy khi bộ giải đã kết thúc."
         },
         {
           "name": "tam_dung",
@@ -150,14 +150,14 @@
             "so: int"
           ],
           "returns": "void",
-          "summary": "Điền số vào ô đang chọn nếu ô được phép sửa và bàn cờ không bị khóa khi đang giải."
+          "summary": "Điền số vào ô đang chọn; ở chế độ nhập đề tay ghi vào cả board/given_board và bấm lại đúng số cũ thì xóa; bình thường chỉ sửa ô người dùng khi không bị khóa."
         },
         {
           "name": "xoa_so_dang_chon",
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Xóa số người dùng đã nhập ở ô đang chọn nếu bàn cờ không bị khóa khi đang giải."
+          "summary": "Xóa số người dùng; riêng chế độ nhập đề tay cho phép xóa cả số trong given_board. Ô trống/khóa sẽ báo trạng thái."
         },
         {
           "name": "kiem_tra_ket_qua",
@@ -171,14 +171,7 @@
           "vis": "+",
           "params": [],
           "returns": "void",
-          "summary": "Xóa trạng thái giải cũ, kiểm tra trùng và còn ô trống, giải bàn cờ hiện tại bằng quay lui DSATUR rồi điền ô trống đầu tiên và đánh dấu ô gợi ý."
-        },
-        {
-          "name": "tao_de_theo_do_kho",
-          "vis": "+",
-          "params": [],
-          "returns": "void",
-          "summary": "Sinh đề theo mức độ đang chọn, đưa lên bàn cờ và xóa trạng thái giải cũ."
+          "summary": "Tắt chế độ nhập đề tay, xóa trạng thái giải cũ, kiểm tra trùng và còn ô trống, giải bàn cờ hiện tại bằng quay lui DSATUR rồi điền ô trống đầu tiên và đánh dấu ô gợi ý."
         },
         {
           "name": "an_hien_thong_ke",
@@ -262,6 +255,22 @@
             "Chuỗi dài đúng 81 ký tự trong bảng chữ '.0-9'."
           ],
           "complexity": "O(81)"
+        },
+        {
+          "name": "_dat_nhap_de_tay",
+          "vis": "+",
+          "params": [
+            "bat: bool"
+          ],
+          "returns": "void",
+          "summary": "Bật/tắt chế độ nhập đề bằng tay trên MainWindow và đồng bộ cờ BoardView.che_do_nhap_de, sau đó vẽ lại bàn cờ.",
+          "pre": [
+            "Không có."
+          ],
+          "post": [
+            "MainWindow.nhap_de_tay == BoardView.che_do_nhap_de == bat."
+          ],
+          "complexity": "O(1)."
         }
       ],
       "impl": {
@@ -279,7 +288,10 @@
         "Bố cục ba cột trong thẻ nền trắng bo góc: bàn cờ bên trái; cột giữa Quá trình giải + Bảng chọn số; cột phải Điều khiển. Bảng thống kê mở trong cửa sổ nhỏ riêng (QDialog không chặn), không chiếm chỗ bố cục.",
         "BoardView không còn thuộc tính `bang_mau`; màu bàn cờ theo trạng thái ô được định nghĩa bằng hằng số ở đầu `board_view.py`.",
         "MainWindow tạo stats_window = QDialog chứa StatsPanel, căn giữa lần đầu và ẩn/hiện bằng nút ☰; stats_panel không nằm trong layout cột phải.",
-        "Cửa sổ dùng biểu tượng `gui/assets/app_icon.svg` qua `nap_icon()`; biểu tượng được gắn cho QApplication, MainWindow, stats_window, ThongBaoDialog và hiện cạnh tiêu đề trên thanh đầu."
+        "Gọi `dat_app_user_model_id()` với AppUserModelID `Sudoku.GraphColoring.Desktop.1` trước khi tạo cửa sổ để Windows dùng biểu tượng `.ico` trên taskbar thay cho icon Python.",
+        "NEW GAME sinh đề mới theo đúng mức độ trong `combo_do_kho`; đã bỏ nút 'Độ khó' trùng chức năng. Mức độ được gắn trực tiếp vào item data của combo qua `Difficulty`.",
+        "Cửa sổ dùng `gui/assets/app_icon.svg` (bảng Sudoku 9×9 nền trắng, 4 ô màu vàng/ngọc/lam/hồng), sinh thêm `app_icon.ico` đa kích thước 16–256 px; `nap_icon()` chọn `.ico` và gắn cho QApplication, MainWindow, stats_window, ThongBaoDialog, header 44×44.",
+        "NEW GAME sinh đề theo đúng mức độ trong combo_do_kho (Difficulty gắn trực tiếp vào item data); đã bỏ nút 'Độ khó' trùng chức năng. Nhập đề Sudoku với ô nhập trống bật chế độ nhập đề bằng tay trên bàn cờ."
       ],
       "read": 30,
       "stage": 6,
@@ -350,6 +362,12 @@
           "type": "bool",
           "vis": "+",
           "summary": "Bật/tắt vẽ số ứng viên trong các ô trống; mặc định tắt, đồng bộ từ checkbox trên ControlPanel."
+        },
+        {
+          "name": "che_do_nhap_de",
+          "type": "bool",
+          "vis": "+",
+          "summary": "Chế độ nhập đề bằng tay: cho phép sửa trực tiếp cả ô đã ghi thành đề (given_board); bấm lại đúng số sẽ xóa."
         }
       ],
       "methods": [
@@ -393,7 +411,7 @@
             "event: QKeyEvent"
           ],
           "returns": "void",
-          "summary": "Phím Esc bỏ chọn ô; nhận phím 1–9 để nhập số, Backspace/Delete để xóa số ở ô được phép sửa; bỏ qua khi khoa_nhap đúng."
+          "summary": "Phím Esc bỏ chọn ô; khi che_do_nhap_de đúng thì nhập số vào cả board/given_board, bấm lại đúng số hoặc Backspace/Delete để xóa; khi tắt thì nhập/xóa ô người dùng bình thường; bỏ qua khi khoa_nhap đúng."
         },
         {
           "name": "set_puzzle",
@@ -429,7 +447,8 @@
         "Ô đang chọn nền `#2563EB` chữ trắng, viền `#1E3A8A`; các ô cùng số nền vàng `#FFD43B` chữ đậm tối; ô bộ giải nền `#ECFDF5` chữ `#047857`; ô gợi ý nền `#FFF7ED` chữ `#C2410C`; ô trùng số nền `#DC2626` chữ trắng; số người dùng nhập chữ xanh `#1D4ED8`.",
         "Số ứng viên chỉ vẽ khi hien_ung_vien đúng; màu xám `#64748B` (hoặc xanh nhạt `#DBEAFE` trong ô đang chọn).",
         "Bấm lại đúng ô đang chọn (hoặc nhấn Esc / bấm ngoài bàn cờ) sẽ bỏ chọn và tắt mọi tô sáng.",
-        "Khi ô đang chọn có số d: ô khác chứa d tô vàng `#FFD43B`; ô trống có d là ứng viên tô nền nhẹ `#FFF9E8`; nếu công tắc ứng viên bật, chữ d trong ứng viên có nền `#FFE8A3` chữ `#92400E` đậm."
+        "Khi ô đang chọn có số d: ô khác chứa d tô vàng `#FFD43B`; ô trống có d là ứng viên tô nền nhẹ `#FFF9E8`; nếu công tắc ứng viên bật, chữ d trong ứng viên có nền `#FFE8A3` chữ `#92400E` đậm.",
+        "Khi `che_do_nhap_de` đúng (nhập đề tay), số nhập được ghi vào cả `board` và `given_board`, không nằm trong `user_cells`; nhập lại đúng số đó sẽ xóa số khỏi ô."
       ],
       "read": 31,
       "stage": 6,
@@ -477,12 +496,6 @@
           "type": "QComboBox",
           "vis": "+",
           "summary": "Chọn mức độ khó: Dễ, Trung bình, Khó, Chuyên gia."
-        },
-        {
-          "name": "btn_tao_de",
-          "type": "QPushButton",
-          "vis": "+",
-          "summary": "Nút sinh đề theo độ khó đang chọn."
         },
         {
           "name": "combo_thuat_toan",
@@ -561,7 +574,8 @@
         "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; MainWindow bật/tắt bằng `setVisible` mỗi khi thuật toán đổi.",
         "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; công tắc `chk_ung_vien` nằm dưới khung đó, luôn hiển thị.",
         "Giao diện dùng QSS tập trung `gui/theme.qss` (nạp qua `gui/theme.py`); không còn setStyleSheet inline trong widget.",
-        "`nhan_trang_thai_ung_vien` hiển thị “Tắt”/“Bật” và đổi màu theo dynamic property `bat` khi công tắc thay đổi."
+        "`nhan_trang_thai_ung_vien` hiển thị “Tắt”/“Bật” và đổi màu theo dynamic property `bat` khi công tắc thay đổi.",
+        "`combo_do_kho` lưu trực tiếp `Difficulty` trong item data; dưới combo có dòng nhắc `fieldHint` 'Chọn độ khó rồi bấm NEW GAME để tạo đề mới.' và nút `NEW GAME` đặt ngay trong khu vực ĐỘ KHÓ."
       ],
       "read": 32,
       "stage": 6,

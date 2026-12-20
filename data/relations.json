@@ -412,9 +412,9 @@
       "id": "r53",
       "to": "Difficulty",
       "kind": "dependency",
-      "label": "mức độ khó",
-      "explain": "MainWindow ánh xạ chỉ số ô chọn Độ khó sang bốn giá trị `Difficulty`.",
-      "from": "MainWindow"
+      "label": "mức độ khó của combo_do_kho",
+      "explain": "`ControlPanel` gắn trực tiếp `Difficulty.EASY/MEDIUM/HARD/EXPERT` làm item data cho bốn mục của `combo_do_kho`; `MainWindow` đọc `currentData()` truyền cho `PuzzleGenerator.generate()`.",
+      "from": "ControlPanel"
     },
     {
       "id": "r54",
