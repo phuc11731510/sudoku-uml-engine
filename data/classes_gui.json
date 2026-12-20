@@ -79,6 +79,22 @@
       ],
       "methods": [
         {
+          "name": "cap_nhat_hien_ung_vien",
+          "vis": "+",
+          "params": [
+            "bat: bool"
+          ],
+          "returns": "void",
+          "summary": "Đồng bộ cờ board.hien_ung_vien theo công tắc và vẽ lại bàn cờ.",
+          "pre": [
+            "Không có."
+          ],
+          "post": [
+            "Các ô trống hiện hoặc ẩn số ứng viên theo giá trị bat."
+          ],
+          "complexity": "O(1) + vẽ lại bàn cờ."
+        },
+        {
           "name": "nap_de_mau",
           "vis": "+",
           "params": [],
@@ -257,7 +273,8 @@
         "Chưa có bảng lần đoán hay dòng lý do từng bước như bản thiết kế cũ; bảng thống kê cập nhật sau mỗi bước.",
         "Khi tạo bộ giải, `MainWindow` đọc `combo_pha_hoa.currentData()` và truyền vào `SolverFactory.create(loai, pha_hoa)`; với thuật toán không phải DSATUR, `SolverFactory` bỏ qua tham số này.",
         "Trạng thái kết thúc hiển thị theo SolveStatus: Đã giải xong / Vô nghiệm / Bị kẹt / Chạm giới hạn / Đề không hợp lệ.",
-        "Khi bắt đầu giải, MainWindow khóa ô chọn thuật toán, kiểu phá hòa và khóa nhập/xóa bàn cờ; Reset hoặc nạp đề mới mở khóa lại."
+        "Khi bắt đầu giải, MainWindow khóa ô chọn thuật toán, kiểu phá hòa và khóa nhập/xóa bàn cờ; Reset hoặc nạp đề mới mở khóa lại.",
+        "MainWindow nối tín hiệu `chk_ung_vien.toggled` với `cap_nhat_hien_ung_vien`; công tắc mặc định tắt và giữ trạng thái khi đổi đề/đặt lại."
       ],
       "read": 30,
       "stage": 6,
@@ -273,7 +290,7 @@
       "package": "gui",
       "status": "support",
       "summary": "Widget tự vẽ bàn cờ Sudoku 9×9, hiện số ứng viên tự động trong các ô trống và xử lý chọn ô, nhập số, tô màu ô cho sẵn, ô bộ giải điền và ô gợi ý.",
-      "role": "Hiển thị bàn cờ bằng QPainter, vẽ số ứng viên còn hợp lệ cho từng ô trống, làm nổi hàng/cột/khối của ô đang chọn, tô đỏ các ô trùng số; nhận chuột để chọn ô và bàn phím để nhập/xóa số.",
+      "role": "Hiển thị bàn cờ bằng QPainter, làm nổi hàng/cột/khối và các ô cùng số với ô đang chọn, tô đỏ ô trùng số; có thể vẽ số ứng viên cho ô trống theo công tắc bật/tắt; nhận chuột để chọn ô và bàn phím để nhập/xóa số.",
       "graph": "Không vẽ đồ thị 81 đỉnh; chỉ thể hiện bàn cờ 9×9.",
       "invariants": [
         "V1. Ô cho sẵn không đổi giá trị khi người dùng thao tác.",
@@ -328,6 +345,12 @@
           "type": "bool",
           "vis": "+",
           "summary": "Khóa nhập/xóa số và phím khi bộ giải đang chạy (MainWindow bật/tắt)."
+        },
+        {
+          "name": "hien_ung_vien",
+          "type": "bool",
+          "vis": "+",
+          "summary": "Bật/tắt vẽ số ứng viên trong các ô trống; mặc định tắt, đồng bộ từ checkbox trên ControlPanel."
         }
       ],
       "methods": [
@@ -353,7 +376,7 @@
             "event: QPaintEvent"
           ],
           "returns": "void",
-          "summary": "Vẽ nền, lưới 9×9, màu từng ô, chữ số, các số ứng viên nhỏ trong ô trống và nền ô đang chọn."
+          "summary": "Vẽ nền, lưới 9×9, màu từng ô, chữ số, làm nổi các ô cùng số với ô đang chọn; vẽ số ứng viên nhỏ trong ô trống khi hien_ung_vien đúng; vẽ viền ô đang chọn."
         },
         {
           "name": "mousePressEvent",
@@ -404,7 +427,8 @@
       "notes": [
         "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý.",
         "Không nhận nhập số vào ô cho sẵn, ô bộ giải đã điền hoặc ô gợi ý; khóa nhập khi bộ giải đang chạy.",
-        "Số ứng viên được tính lại trong paintEvent từ board hiện tại nên tự cập nhật sau mọi thay đổi (nhập/xóa, bước giải, lùi, đặt lại); không làm thay đổi dữ liệu bàn cờ."
+        "Số ứng viên được tính lại trong paintEvent từ board hiện tại nên tự cập nhật sau mọi thay đổi (nhập/xóa, bước giải, lùi, đặt lại); không làm thay đổi dữ liệu bàn cờ.",
+        "Ô cùng số với ô đang chọn được tô vàng `#FFE082`; ô đang chọn nền `#A8C7FA` kèm viền xanh `#2563EB`; số ứng viên chỉ vẽ khi công tắc bật."
       ],
       "read": 31,
       "stage": 6,
@@ -425,7 +449,8 @@
       "invariants": [
         "C1. Ô nhập đề giới hạn 81 ký tự.",
         "C2. Ô chọn thuật toán được nạp từ SolverFactory.allKinds().",
-        "C3. Khung chọn kiểu phá hòa chỉ hiện khi thuật toán đang chọn là DSATUR_BACKTRACKING hoặc GREEDY_DSATUR."
+        "C3. Khung chọn kiểu phá hòa chỉ hiện khi thuật toán đang chọn là DSATUR_BACKTRACKING hoặc GREEDY_DSATUR.",
+        "C4. Công tắc hiện ứng viên mặc định tắt; bật/tắt chỉ đổi cách vẽ, không đổi dữ liệu bàn cờ."
       ],
       "attributes": [
         {
@@ -517,6 +542,12 @@
           "type": "QPushButton",
           "vis": "+",
           "summary": "Nút gợi ý một ô còn trống."
+        },
+        {
+          "name": "chk_ung_vien",
+          "type": "QCheckBox",
+          "vis": "+",
+          "summary": "Công tắc “Hiện số ứng viên”; mặc định tắt, phát tín hiệu toggled cho MainWindow."
         }
       ],
       "methods": [],
@@ -526,7 +557,8 @@
       },
       "notes": [
         "Nhãn nút trên giao diện là Step, Auto, Pause, Reset, Kiểm tra kết quả, Gợi ý; nút New Game và Độ khó nằm ở phần trên.",
-        "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; MainWindow bật/tắt bằng `setVisible` mỗi khi thuật toán đổi."
+        "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; MainWindow bật/tắt bằng `setVisible` mỗi khi thuật toán đổi.",
+        "Khung chọn kiểu phá hòa nằm ngay dưới ô chọn thuật toán; công tắc `chk_ung_vien` nằm dưới khung đó, luôn hiển thị."
       ],
       "read": 32,
       "stage": 6,
